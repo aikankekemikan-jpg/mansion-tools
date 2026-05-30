@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MAISON — AI参謀</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0f12;--bg2:#17171c;--bg3:#1e1e24;--bg4:#26262e;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.10);
+  --t1:#f0eff8;--t2:#c8c8d8;--t3:#9a9aaa;--t4:#6a6a78;
+  --gold:#c8a96e;--gold2:rgba(200,169,110,0.12);
+  --green:#2d6a4f;--green-l:rgba(45,106,79,0.15);
+  --blue:#1a4a72;--blue-l:rgba(26,74,114,0.15);
+  --red:#b84040;--red-l:rgba(184,64,64,0.12);
+  --purple:#5a3a8a;--purple-l:rgba(90,58,138,0.15);
+  --teal:#2a6060;--teal-l:rgba(42,96,96,0.15);
+  --brown:#7a4f20;--brown-l:rgba(122,79,32,0.15);
+  --ink3:#6a6a78;--r:6px
+}
+body{background:var(--bg);color:var(--t2);font-family:'Noto Sans JP',sans-serif;font-weight:300;min-height:100vh;display:flex;flex-direction:column}
+
+/* SCREEN */
+.screen{display:none;flex:1;flex-direction:column}
+.screen.visible{display:flex}
+
+/* SETUP */
+#screenSetup{align-items:center;justify-content:center;padding:24px;min-height:100vh}
+.setup-box{width:100%;max-width:460px;background:var(--bg3);border:1px solid var(--b1);border-radius:12px;overflow:hidden}
+.setup-top{padding:28px 28px 20px;border-bottom:1px solid var(--b1)}
+.setup-logo{font-family:'Shippori Mincho',serif;font-size:20px;color:var(--gold);letter-spacing:.12em;margin-bottom:14px}
+.setup-h{font-size:18px;font-weight:500;color:var(--t1);margin-bottom:6px}
+.setup-sub{font-size:12px;color:var(--t4);line-height:1.6}
+.setup-body{padding:20px 28px 24px;display:flex;flex-direction:column;gap:12px}
+.s-cat{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-top:6px}
+.s-lbl{font-size:11px;color:var(--t3);margin-bottom:4px}
+.s-in,.s-ta{width:100%;background:var(--bg);border:1px solid var(--b1);color:var(--t1);padding:10px 12px;font-size:13px;font-family:'Noto Sans JP',sans-serif;font-weight:300;border-radius:var(--r);outline:none;transition:border-color .2s}
+.s-in:focus,.s-ta:focus{border-color:var(--gold)}
+.s-in::placeholder,.s-ta::placeholder{color:var(--bg4)}
+.s-ta{resize:vertical;min-height:64px}
+.setup-btn{background:var(--gold);color:#0f0f12;border:none;padding:13px;font-size:14px;font-weight:600;cursor:pointer;border-radius:var(--r);font-family:inherit;margin-top:4px;letter-spacing:.03em}
+.setup-btn:hover{opacity:.9}
+
+/* MAIN */
+#screenMain{flex-direction:column}
+.app-bar{background:var(--bg);border-bottom:1px solid var(--b1);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.app-logo{font-family:'Shippori Mincho',serif;font-size:16px;color:var(--gold);letter-spacing:.12em}
+.app-prop{font-size:11px;color:var(--t4);margin-left:10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-cfg{font-size:11px;color:var(--t4);background:none;border:1px solid var(--b2);padding:4px 10px;border-radius:20px;cursor:pointer;font-family:inherit}
+
+.app-body{display:flex;flex:1;overflow:hidden;height:calc(100vh - 52px)}
+
+/* SIDEBAR */
+#menuPanel{width:220px;flex-shrink:0;background:var(--bg);border-right:1px solid var(--b1);overflow-y:auto;padding:12px 10px 80px}
+#menuPanel::-webkit-scrollbar{width:3px}
+#menuPanel::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+.m-sec-lbl{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--t4);padding:10px 8px 5px;display:flex;align-items:center;gap:8px}
+.m-sec-lbl::after{content:'';flex:1;height:1px;background:var(--b1)}
+.m-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;background:none;border:none;border-radius:var(--r);cursor:pointer;color:var(--t3);font-family:inherit;font-size:12px;text-align:left;transition:all .15s;position:relative}
+.m-btn:hover{background:var(--bg3);color:var(--t1)}
+.m-btn.active{background:var(--bg3);color:var(--t1)}
+.m-btn.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:16px;border-radius:0 2px 2px 0}
+.m-ico{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+/* accent colors */
+.acc-g .m-ico{background:var(--green-l)} .acc-g .m-btn.active::before{background:var(--green)}
+.acc-b .m-ico{background:var(--blue-l)} .acc-b .m-btn.active::before{background:var(--blue)}
+.acc-p .m-ico{background:var(--purple-l)} .acc-p .m-btn.active::before{background:var(--purple)}
+.acc-r .m-ico{background:var(--red-l)} .acc-r .m-btn.active::before{background:var(--red)}
+.acc-gold .m-ico{background:var(--gold2)} .acc-gold .m-btn.active::before{background:var(--gold)}
+.acc-or .m-ico{background:rgba(220,130,60,.15)} .acc-or .m-btn.active::before{background:#dc823c}
+.acc-br .m-ico{background:var(--brown-l)} .acc-br .m-btn.active::before{background:var(--brown)}
+.acc-tl .m-ico{background:var(--teal-l)} .acc-tl .m-btn.active::before{background:var(--teal)}
+.acc-k .m-ico{background:rgba(100,100,110,.15)} .acc-k .m-btn.active::before{background:#888}
+
+/* MAIN PANEL */
+.main-col{flex:1;overflow-y:auto;background:var(--bg2);display:flex;flex-direction:column}
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px;gap:10px}
+.welcome-logo{font-family:'Shippori Mincho',serif;font-size:38px;color:var(--gold);letter-spacing:.12em}
+.welcome-sub{font-size:13px;color:var(--t4)}
+
+/* PANELS */
+.panel{display:none;flex:1;flex-direction:column;overflow-y:auto}
+.panel.visible{display:flex}
+
+/* form-head */
+.form-head{display:flex;align-items:center;gap:10px;padding:20px 24px 16px;border-bottom:1px solid var(--b1);flex-shrink:0;position:sticky;top:0;background:var(--bg2);z-index:10}
+.fh-icon{font-size:20px;width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--bg3);flex-shrink:0}
+.fh-title{font-family:'Shippori Mincho',serif;font-size:16px;font-weight:700;color:var(--t1);flex:1}
+.fh-back{font-size:11px;color:var(--t4);background:none;border:1px solid var(--b2);padding:4px 10px;border-radius:20px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.fh-back:hover{color:var(--t1)}
+
+/* prop-context */
+.prop-context{margin:12px 24px 0;padding:9px 14px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r);font-size:11px;color:var(--t4);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.prop-context::before{content:'◆';font-size:8px;color:var(--gold)}
+
+/* form fields */
+.form-fields{padding:16px 24px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.f-label{font-size:11px;color:var(--t3)}
+.f-hint{font-size:10px;color:var(--t4);line-height:1.5}
+.f-input,.f-textarea,.f-select{width:100%;background:var(--bg3);border:1px solid var(--b1);color:var(--t1);padding:10px 12px;font-size:13px;font-family:'Noto Sans JP',sans-serif;font-weight:300;border-radius:var(--r);outline:none;transition:border-color .2s}
+.f-input:focus,.f-textarea:focus,.f-select:focus{border-color:var(--gold)}
+.f-input::placeholder,.f-textarea::placeholder{color:var(--bg4)}
+.f-textarea{resize:vertical}
+.f-select{appearance:none;cursor:pointer}
+.f-select option{background:var(--bg3)}
+
+/* buttons */
+.submit-btn{background:var(--gold);color:#0f0f12;border:none;padding:13px 18px;font-size:14px;font-weight:600;cursor:pointer;border-radius:var(--r);font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s}
+.submit-btn:hover{opacity:.9}
+.submit-btn:disabled{opacity:.4;cursor:not-allowed}
+.spinner{width:14px;height:14px;border:2px solid rgba(15,15,18,.3);border-top-color:#0f0f12;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.submit-btn.loading .spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.save-know-btn{background:var(--brown);color:#fff;border:none;padding:10px 15px;font-size:12px;font-weight:500;cursor:pointer;border-radius:var(--r);font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.save-know-btn:hover{opacity:.9}
+.save-know-btn:disabled{opacity:.4}
+.save-know-btn[style*="background:var(--ai)"]{background:var(--purple) !important}
+.save-know-btn[style*="background:var(--teal)"]{background:var(--teal) !important}
+
+/* error/success */
+.error-box{background:var(--red-l);border:1px solid rgba(184,64,64,.3);padding:10px 12px;border-radius:var(--r);font-size:11px;color:#e88;display:none;flex-shrink:0}
+.error-box.visible{display:block}
+.save-success{background:rgba(45,106,79,.15);border:1px solid rgba(45,106,79,.3);padding:10px 12px;border-radius:var(--r);font-size:11px;color:#7dd4a8;display:none;flex-shrink:0}
+.save-success.visible{display:block}
+
+/* result */
+.result-box{border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;display:none;flex-shrink:0}
+.result-box.visible{display:block}
+.result-head{background:var(--bg3);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b1)}
+.rh-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--t4)}
+.copy-btn{font-size:11px;color:var(--t3);background:none;border:1px solid var(--b2);padding:3px 10px;border-radius:20px;cursor:pointer;font-family:inherit}
+.copy-btn:hover{color:var(--t1)}
+.result-body{padding:18px;font-size:12px;line-height:1.9;color:var(--t3);white-space:pre-wrap;word-break:break-word;max-height:55vh;overflow-y:auto;background:var(--bg3)}
+
+/* knowledge/buyer panels */
+.know-stats,.buyer-stats{display:grid;gap:8px;flex-shrink:0}
+.know-stats{grid-template-columns:repeat(3,1fr)}
+.buyer-stats{grid-template-columns:repeat(4,1fr)}
+.ks-card,.bs-card{background:var(--bg3);border:1px solid var(--b1);padding:12px;border-radius:var(--r);text-align:center}
+.ks-num,.bs-num{font-family:'Shippori Mincho',serif;font-size:26px;color:var(--gold);line-height:1}
+.ks-label,.bs-label{font-size:9px;color:var(--t4);margin-top:4px;line-height:1.3}
+.know-filter{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.kf-btn{font-size:11px;padding:5px 13px;border:1px solid var(--b2);background:none;color:var(--t4);cursor:pointer;border-radius:20px;font-family:inherit;transition:all .15s}
+.kf-btn:hover{color:var(--t1)}
+.kf-btn.active{background:var(--gold);color:#0f0f12;border-color:var(--gold);font-weight:500}
+.know-list,.buyer-list{display:flex;flex-direction:column;gap:8px}
+.know-card,.buyer-card{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden}
+.know-card-head,.bc-head{padding:9px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--b1);background:var(--bg4)}
+.kc-id,.bc-id{font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--t4)}
+.kc-type{font-size:9px;padding:2px 7px;border-radius:20px;font-weight:500}
+.kc-type-appeal{background:rgba(45,106,79,.2);color:#7dd4a8}
+.kc-type-rebuttal{background:rgba(26,74,114,.2);color:#90b4e8}
+.kc-type-insight{background:rgba(200,169,110,.15);color:var(--gold)}
+.kc-persona,.bc-date{font-size:10px;color:var(--t4);margin-left:auto}
+.bc-room{font-size:12px;font-weight:500;color:var(--t1)}
+.bc-media{font-size:9px;padding:2px 7px;background:var(--teal-l);color:#7dd4c4;border-radius:20px}
+.know-card-body,.bc-body{padding:12px 14px}
+.kc-title{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:4px}
+.kc-content{font-size:11px;color:var(--t4);line-height:1.7}
+.bc-body{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}
+.bc-field{font-size:10px;color:var(--t4);line-height:1.5}
+.bc-field strong{font-size:9px;color:var(--bg4);font-weight:400;display:block;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
+.know-card-foot,.bc-foot{padding:7px 14px;border-top:1px solid var(--b1);display:flex}
+.kc-del,.bc-del{font-size:11px;color:var(--t4);background:none;border:none;cursor:pointer;margin-left:auto;font-family:inherit}
+.kc-del:hover,.bc-del:hover{color:#e88}
+.know-empty{text-align:center;padding:48px 20px;color:var(--t4);font-size:12px;line-height:1.8}
+.know-empty-icon{font-size:36px;margin-bottom:12px;opacity:.4}
+.info-badge{padding:10px 14px;background:var(--teal-l);border:1px solid rgba(42,96,96,.3);border-radius:var(--r);font-size:11px;color:#7dd4c4;flex-shrink:0}
+.analysis-box{border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;display:none;flex-shrink:0}
+.analysis-box.visible{display:block}
+.ab-head{background:var(--bg3);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b1)}
+.ab-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--t4)}
+.ab-body{padding:18px;font-size:12px;line-height:1.9;color:var(--t3);white-space:pre-wrap;word-break:break-word;max-height:55vh;overflow-y:auto;background:var(--bg3)}
+.analyze-btn{background:var(--teal);color:#fff;border:none;padding:12px 18px;font-size:13px;font-weight:500;cursor:pointer;border-radius:var(--r);font-family:inherit;display:flex;align-items:center;gap:7px}
+.analyze-btn:hover{opacity:.9}
+.analyze-btn:disabled{opacity:.4;cursor:not-allowed}
+.analyze-spinner{width:13px;height:13px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.analyze-btn.loading .analyze-spinner{display:block}
+
+/* mobile bottom nav */
+.bot-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--b1);padding:6px 0 max(6px,env(safe-area-inset-bottom));z-index:200}
+.bn-row{display:flex}
+.bn-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:var(--t4);background:none;border:none;cursor:pointer;padding:3px 0;font-family:inherit;transition:color .15s}
+.bn-btn.active{color:var(--gold)}
+.bn-ico{font-size:19px}
+
+/* toast */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--bg3);border:1px solid var(--b1);color:var(--t1);padding:8px 18px;font-size:12px;border-radius:24px;opacity:0;transition:all .2s;pointer-events:none;z-index:300;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:640px){
+  .bot-nav{display:flex}
+  body{padding-bottom:66px}
+  #menuPanel{width:100%;border-right:none;padding-bottom:16px;display:none}
+  #menuPanel.mob-show{display:block}
+  .app-body{flex-direction:column;height:auto;overflow:visible}
+  .main-col{min-height:calc(100vh - 52px - 66px)}
+  .form-head{padding:14px 16px 12px}
+  .form-fields,.prop-context{padding-left:16px;padding-right:16px}
+  .prop-context{margin:10px 16px 0}
+  .bc-body{grid-template-columns:1fr}
+}
+@media(min-width:641px){
+  .main-col{max-height:calc(100vh - 52px);overflow-y:auto}
+  .panel{max-height:calc(100vh - 52px);overflow-y:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div class="screen" id="screenSetup">
+  <div class="setup-box">
+    <div class="setup-top">
+      <div class="setup-logo">MAISON</div>
+      <div class="setup-h">初期設定</div>
+      <div class="setup-sub">APIキーと物件情報を一度設定すれば、全機能に自動反映されます。</div>
+    </div>
+    <div class="setup-body">
+      <div class="s-cat">API</div>
+      <div><div class="s-lbl">Gemini APIキー</div><input type="password" class="s-in" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off"></div>
+      <div class="s-cat">物件情報</div>
+      <div><div class="s-lbl">物件名</div><input type="text" class="s-in" id="sp_name" placeholder="例：〇〇レジデンス"></div>
+      <div><div class="s-lbl">所在地・最寄り駅</div><input type="text" class="s-in" id="sp_location" placeholder="例：〇〇市 / △△駅徒歩1分"></div>
+      <div><div class="s-lbl">販売規模・期分け状況</div><input type="text" class="s-in" id="sp_scale" placeholder="例：全80戸 / 第2期販売中 / 残28戸"></div>
+      <div><div class="s-lbl">価格帯</div><input type="text" class="s-in" id="sp_price" placeholder="例：3LDK 4,800万〜6,200万円"></div>
+      <div><div class="s-lbl">月間目標（来場・申込）</div><input type="text" class="s-in" id="sp_target" placeholder="例：来場40組 / 申込8件"></div>
+      <div class="s-cat">戦略情報</div>
+      <div><div class="s-lbl">当物件の強み・勝ちポイント</div><textarea class="s-ta" id="sp_strength" rows="2" placeholder="例：駅徒歩1分・小学校徒歩3分・ラウンジ＋EV充電完備"></textarea></div>
+      <div><div class="s-lbl">主なターゲットペルソナ</div><textarea class="s-ta" id="sp_persona" rows="2" placeholder="例：①子育てファミリー（30代共働き）②住み替えシニア（40〜50代）"></textarea></div>
+      <div><div class="s-lbl">競合物件の状況（任意）</div><textarea class="s-ta" id="sp_competitor" rows="2" placeholder="例：競合A（徒歩5分・坪275万）が値引きキャンペーン中"></textarea></div>
+      <div><div class="s-lbl">その他・特記事項（任意）</div><textarea class="s-ta" id="sp_notes" rows="2" placeholder="例：GL担当：〇〇さん / 竣工：2026年3月予定"></textarea></div>
+      <button class="setup-btn" onclick="saveSetup()">設定を保存して始める →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="screen" id="screenMain">
+  <div class="app-bar">
+    <div style="display:flex;align-items:center">
+      <div class="app-logo">MAISON</div>
+      <div class="app-prop" id="headerPropertyName"></div>
+    </div>
+    <button class="app-cfg" onclick="showScreen('setup')">⚙ 設定</button>
+  </div>
+
+  <div class="app-body">
+    <!-- SIDEBAR = menuPanel -->
+    <div id="menuPanel">
+
+      <div class="m-sec-lbl">毎日</div>
+      <div class="acc-g">
+        <button class="m-btn" onclick="showForm('daily_morning')"><div class="m-ico">🌅</div>今日の状況確認</button>
+        <button class="m-btn" onclick="showForm('daily_report')"><div class="m-ico">📝</div>日報ドラフト</button>
+      </div>
+
+      <div class="m-sec-lbl">週次</div>
+      <div class="acc-b">
+        <button class="m-btn" onclick="showForm('weekly_report')"><div class="m-ico">📊</div>週報作成</button>
+      </div>
+
+      <div class="m-sec-lbl">商談</div>
+      <div class="acc-p">
+        <button class="m-btn" onclick="showForm('consult_before')"><div class="m-ico">💬</div>商談シナリオ</button>
+        <button class="m-btn" onclick="showForm('consult_after')"><div class="m-ico">🔍</div>振り返り・ナレッジ</button>
+      </div>
+
+      <div class="m-sec-lbl">会議</div>
+      <div class="acc-r">
+        <button class="m-btn" onclick="showForm('meeting_minutes')"><div class="m-ico">🎙</div>議事録作成</button>
+        <button class="m-btn" onclick="showForm('monthly_meeting')"><div class="m-ico">🏛</div>会議資料作成</button>
+      </div>
+
+      <div class="m-sec-lbl">月次</div>
+      <div class="acc-gold">
+        <button class="m-btn" onclick="showForm('monthly_ad')"><div class="m-ico">📣</div>広告計画ドラフト</button>
+      </div>
+
+      <div class="m-sec-lbl" style="color:rgba(220,130,60,.8)">マーケティング</div>
+      <div class="acc-or">
+        <button class="m-btn" onclick="showForm('mkt_persona')"><div class="m-ico">🎯</div>ペルソナ設計</button>
+        <button class="m-btn" onclick="showForm('mkt_competitor')"><div class="m-ico">🔍</div>競合調査</button>
+        <button class="m-btn" onclick="showForm('mkt_ad_plan')"><div class="m-ico">💰</div>予算配分・申請</button>
+        <button class="m-btn" onclick="showForm('mkt_instagram')"><div class="m-ico">📸</div>Instagram投稿文</button>
+        <button class="m-btn" onclick="showForm('mkt_mailmag')"><div class="m-ico">✉️</div>メルマガ作成</button>
+        <button class="m-btn" onclick="showForm('mkt_video')"><div class="m-ico">🎬</div>動画企画</button>
+      </div>
+
+      <div class="m-sec-lbl" style="color:rgba(122,79,32,.9)">ナレッジ</div>
+      <div class="acc-br">
+        <button class="m-btn" onclick="showKnowRegister()"><div class="m-ico">✍️</div>ナレッジ登録</button>
+        <button class="m-btn" onclick="showKnowList()"><div class="m-ico">📖</div>ナレッジ一覧</button>
+        <button class="m-btn" onclick="showForm('know_consult')"><div class="m-ico">💡</div>商談前参照</button>
+      </div>
+
+      <div class="m-sec-lbl" style="color:rgba(42,96,96,.9)">契約者分析</div>
+      <div class="acc-tl">
+        <button class="m-btn" onclick="showBuyerRegister()"><div class="m-ico">📝</div>契約者登録</button>
+        <button class="m-btn" onclick="showBuyerList()"><div class="m-ico">👥</div>契約者一覧</button>
+        <button class="m-btn" onclick="runAnalysis('trend')"><div class="m-ico">🔬</div>傾向分析</button>
+        <button class="m-btn" onclick="runAnalysis('remaining')"><div class="m-ico">🏠</div>残戸販売戦略</button>
+        <button class="m-btn" onclick="runAnalysis('ad')"><div class="m-ico">📣</div>広告戦略反映</button>
+      </div>
+
+      <div class="m-sec-lbl">随時</div>
+      <div class="acc-k">
+        <button class="m-btn" onclick="showForm('adhoc')"><div class="m-ico">⚡</div>自由相談</button>
+      </div>
+    </div>
+
+    <!-- MAIN COLUMN -->
+    <div class="main-col">
+      <div class="welcome" id="welcomeMsg">
+        <div class="welcome-logo">MAISON</div>
+        <div class="welcome-sub">左のメニューから操作を選んでください</div>
+      </div>
+
+      <!-- formPanel: AI forms -->
+      <div class="panel" id="formPanel"></div>
+
+      <!-- knowPanel: knowledge list/register -->
+      <div class="panel" id="knowPanel"></div>
+
+      <!-- buyerPanel: buyer list/register/analysis -->
+      <div class="panel" id="buyerPanel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile bottom nav -->
+<div class="bot-nav">
+  <div class="bn-row">
+    <button class="bn-btn active" id="bnMenu" onclick="mobileMenu()"><div class="bn-ico">☰</div>メニュー</button>
+    <button class="bn-btn" id="bnForm" onclick="mobileForm()"><div class="bn-ico">✏️</div>入力</button>
+    <button class="bn-btn" id="bnRes" onclick="mobileResult()"><div class="bn-ico">📋</div>結果</button>
+    <button class="bn-btn" onclick="showScreen('setup')"><div class="bn-ico">⚙️</div>設定</button>
+  </div>
+</div>
+<div class="toast" id="toast">コピーしました ✓</div>
+
+<script>
+// ── welcome hide helper ──────────────────────────
+function hideWelcome() {
+  const w = document.getElementById('welcomeMsg');
+  if (w) w.style.display = 'none';
+}
+function showWelcome() {
+  const w = document.getElementById('welcomeMsg');
+  if (w) w.style.display = '';
+}
+
+// ── backToMenu: also show welcome ────────────────
+// This will be overridden by tl_logic.js BUT we add
+// a MutationObserver to detect all panels hidden → show welcome
+function checkWelcome() {
+  const panels = ['formPanel','knowPanel','buyerPanel'];
+  const allHidden = panels.every(id => {
+    const el = document.getElementById(id);
+    return !el || !el.classList.contains('visible');
+  });
+  if (allHidden) showWelcome(); else hideWelcome();
+}
+
+// Observe panel visibility changes
+window.addEventListener('DOMContentLoaded', () => {
+  ['formPanel','knowPanel','buyerPanel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    new MutationObserver(checkWelcome).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+});
+
+// mobile nav helpers expected by tl_logic.js
+// (bn-btn selectors — the logic uses .bn-btn class)
+
+
+// =====================
+// STATE
+// =====================
+let config = {}; // property config
+let currentFormKey = null;
+
+// =====================
+// INIT
+// =====================
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('tl_config');
+  if (saved) {
+    config = JSON.parse(saved);
+    updateHeaderName();
+    showScreen('main');
+  } else {
+    showScreen('setup');
+  }
+});
+
+
+
+function updateHeaderName() {
+  const el = document.getElementById('headerPropertyName');
+  if (el && config.name) el.textContent = config.name;
+}
+
+// =====================
+// SETUP SAVE
+// =====================
+function saveSetup() {
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  const name = document.getElementById('sp_name').value.trim();
+
+  if (!apiKey) { alert('APIキーを入力してください'); return; }
+  if (!name) { alert('物件名を入力してください'); return; }
+
+  config = {
+    apiKey,
+    name,
+    location:   document.getElementById('sp_location').value.trim(),
+    scale:      document.getElementById('sp_scale').value.trim(),
+    price:      document.getElementById('sp_price').value.trim(),
+    target:     document.getElementById('sp_target').value.trim(),
+    strength:   document.getElementById('sp_strength').value.trim(),
+    persona:    document.getElementById('sp_persona').value.trim(),
+    competitor: document.getElementById('sp_competitor').value.trim(),
+    notes:      document.getElementById('sp_notes').value.trim(),
+  };
+
+  localStorage.setItem('tl_config', JSON.stringify(config));
+  updateHeaderName();
+  showScreen('main');
+  // Reset form
+  currentFormKey = null;
+  document.getElementById('formPanel').innerHTML = '<div style="text-align:center;color:var(--ink3);font-size:12px;padding:40px 0;">左のメニューから操作を選んでください</div>';
+}
+
+// Pre-fill setup form if config exists
+function openSetup() {
+  if (config.apiKey) document.getElementById('apiKeyInput').value = config.apiKey;
+  if (config.name) document.getElementById('sp_name').value = config.name;
+  if (config.location) document.getElementById('sp_location').value = config.location;
+  if (config.scale) document.getElementById('sp_scale').value = config.scale;
+  if (config.price) document.getElementById('sp_price').value = config.price;
+  if (config.target) document.getElementById('sp_target').value = config.target;
+  if (config.strength) document.getElementById('sp_strength').value = config.strength;
+  if (config.persona) document.getElementById('sp_persona').value = config.persona;
+  if (config.competitor) document.getElementById('sp_competitor').value = config.competitor;
+  if (config.notes) document.getElementById('sp_notes').value = config.notes;
+  showScreen('setup');
+}
+
+// override showScreen for setup to pre-fill
+const _origShowScreen = showScreen;
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+  document.getElementById('screen' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('visible');
+  if (name === 'setup') openSetupFields();
+}
+function openSetupFields() {
+  if (config.apiKey) document.getElementById('apiKeyInput').value = config.apiKey;
+  ['name','location','scale','price','target','strength','persona','competitor','notes'].forEach(k => {
+    const el = document.getElementById('sp_' + k);
+    if (el && config[k]) el.value = config[k];
+  });
+}
+
+// =====================
+// PROPERTY CONTEXT STRING
+// =====================
+function buildContext() {
+  const c = config;
+  return `【物件情報（参謀が常に参照する基本情報）】
+物件名：${c.name}
+所在地・最寄り駅：${c.location || '未設定'}
+規模・期分け：${c.scale || '未設定'}
+価格帯：${c.price || '未設定'}
+月間目標：${c.target || '未設定'}
+当物件の強み・勝ちポイント：${c.strength || '未設定'}
+主なターゲットペルソナ：${c.persona || '未設定'}
+競合状況：${c.competitor || '未設定'}
+特記事項：${c.notes || 'なし'}`;
+}
+
+function contextBadgeHtml() {
+  return `<div class="prop-context">
+    <strong>⬡ 参謀コンテキスト：</strong>${config.name}｜${config.target || '目標未設定'}｜${config.scale || '規模未設定'}
+  </div>`;
+}
+
+// =====================
+// FORMS
+// =====================
+const FORMS = {
+
+  daily_morning: {
+    icon:'🌅', title:'今日の状況確認', color:'var(--green)',
+    fields:[
+      { id:'visit_y', label:'昨日の来場', type:'input', placeholder:'例：3組' },
+      { id:'consult_y', label:'昨日の商談', type:'input', placeholder:'例：2件' },
+      { id:'reservation', label:'今日の来場予約', type:'input', placeholder:'例：4組' },
+      { id:'apply_now', label:'今月の申込数 ／ 目標', type:'input', placeholder:'例：5件 ／ 8件' },
+      { id:'notes', label:'特記事項（任意）', type:'textarea', rows:3, placeholder:'例：Aさんが今日クロージング予定' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+あなたはこの物件専属のAI参謀です。以下の情報をもとに朝礼用サマリーを作成してください。
+
+昨日の来場：${v.visit_y}
+昨日の商談：${v.consult_y}
+今日の来場予約：${v.reservation}
+今月の申込数／目標：${v.apply_now}
+特記事項：${v.notes||'なし'}
+
+【昨日の実績サマリー】
+【目標進捗と残タスク】
+【今日の優先対応ポイント】（フォロー抜け漏れ確認含む）
+【チームへの一言（朝礼用）】
+
+現場で使えるテンポで、簡潔に作成してください。`
+  },
+
+  daily_report: {
+    icon:'📝', title:'日報ドラフト', color:'var(--green)',
+    fields:[
+      { id:'result', label:'本日の来場・商談・申込', type:'input', placeholder:'例：来場3組・商談2件・申込0件' },
+      { id:'detail', label:'主な商談の内容', type:'textarea', rows:4, placeholder:'例：Aさん（302検討）価格懸念あり。来週再来場予定\nBさん（504）クロージング近し。今週末に返答予定' },
+      { id:'tomorrow', label:'明日のアクション', type:'textarea', rows:3, placeholder:'例：CさんへフォローTEL、Dさんのローン結果確認' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+日報ドラフトを作成してください。
+
+本日実績：${v.result}
+主な商談：${v.detail}
+明日のアクション：${v.tomorrow}
+
+【日報】として整形し、最後に【明日の優先アクションリスト】を箇条書きで添付してください。`
+  },
+
+  weekly_report: {
+    icon:'📊', title:'週報作成', color:'var(--blue)',
+    fields:[
+      { id:'period', label:'対象期間', type:'input', placeholder:'例：11/18〜11/22' },
+      { id:'nums', label:'今週の実績（来場・商談・申込・成約）', type:'input', placeholder:'例：来場12組・商談8件・申込2件・成約1件' },
+      { id:'monthly', label:'月間累計 ／ 目標', type:'input', placeholder:'例：来場32組/40組・申込5件/8件' },
+      { id:'media', label:'媒体別反響（今週）', type:'input', placeholder:'例：ポータル4・チラシ3・Instagram5' },
+      { id:'topics', label:'今週のトピック・特記事項', type:'textarea', rows:3, placeholder:'例：競合Aが値引き開始。来週イベント予定。' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+週報ドラフトを作成してください。
+
+対象期間：${v.period}
+今週実績：${v.nums}
+月間累計/目標：${v.monthly}
+媒体別反響：${v.media}
+トピック：${v.topics}
+
+【週報】として整形し、最後に取締役報告用【取締役サマリー（3行以内）】を添付してください。`
+  },
+
+  consult_before: {
+    icon:'💬', title:'商談シナリオ作成', color:'var(--ai)',
+    fields:[
+      { id:'customer', label:'顧客名・来場回数', type:'input', placeholder:'例：田中様・3回目来場' },
+      { id:'room', label:'検討住戸', type:'input', placeholder:'例：302号室・3LDK・5,200万円' },
+      { id:'family', label:'家族構成', type:'input', placeholder:'例：夫35歳・妻32歳・子3歳' },
+      { id:'hearing', label:'これまでのヒアリング・気になっていた点', type:'textarea', rows:3, placeholder:'例：小学校の近さを重視。管理費が気になっている。夫がローンを不安視。' },
+      { id:'goal', label:'今日のゴール', type:'input', placeholder:'例：申込につなげたい / 懸念点を解消したい' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+この物件の商談シナリオを作成してください。物件の強み・ペルソナ・競合情報を最大限活用してください。
+
+顧客：${v.customer}
+検討住戸：${v.room}
+家族構成：${v.family}
+ヒアリング内容：${v.hearing}
+今日のゴール：${v.goal}
+
+【今日の商談ストーリー】導入→ヒアリング→提案→クロージングの流れ
+【最初の一言（アイスブレイク）】
+【この顧客に刺さる訴求ポイント】（物件の強みと顧客属性を掛け合わせて）
+【想定される反論と切り返し方】（具体的な言葉まで）
+【クロージングのタイミングと言葉】`
+  },
+
+  consult_after: {
+    icon:'🔍', title:'商談振り返り・ナレッジ登録', color:'var(--ai)',
+    fields:[
+      { id:'customer', label:'顧客・住戸', type:'input', placeholder:'例：田中様 / 302号室 / 3回目来場' },
+      { id:'reaction', label:'商談の流れと顧客の反応', type:'textarea', rows:4, placeholder:'例：小学校マップを出したら奥様が前のめりに。管理費の日割り換算が刺さった。最後は「少し考えます」で終了。' },
+      { id:'good', label:'うまくいったこと・刺さった訴求', type:'textarea', rows:2, placeholder:'例：管理費を日割りで競合と比較した説明が効果的だった' },
+      { id:'improve', label:'改善したいこと', type:'textarea', rows:2, placeholder:'例：ローンの話になったとき詰まってしまった' },
+      { id:'next', label:'次回アクション', type:'input', placeholder:'例：3日後にフォロー電話・資金計画書を準備' },
+      { id:'recording', label:'iPad録音の文字起こし（任意・貼り付けOK）', type:'textarea', rows:5, placeholder:'iPadで録音→文字起こしアプリ（Notta等）でテキストをコピー→ここに貼り付け\n入力すると振り返り精度が大幅に上がります。', hint:'💡 そのまま貼り付けでOK。整形はAIがやります。' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+この物件の商談振り返りとナレッジ整理をしてください。
+
+顧客・住戸：${v.customer}
+商談の流れと反応：${v.reaction}
+うまくいったこと：${v.good}
+改善点：${v.improve}
+次回アクション：${v.next}
+${v.recording?`\n録音テキスト：\n${v.recording}`:''}
+
+【振り返りコメント】良かった点・改善点を具体的に
+【物件ナレッジ登録】この商談から残すべき訴求パターン・反論突破・気づき
+【次回商談への提案】次回どうアプローチするか`
+  },
+
+  meeting_minutes: {
+    icon:'🎙', title:'議事録作成（録音テキスト対応）', color:'var(--red)',
+    fields:[
+      { id:'meet_type', label:'会議の種類', type:'select', options:['支社会議（月初）','中間会議（月半ば・営業GL）','締切会議（月末・営業GL）','チーム打合せ'] },
+      { id:'date', label:'日時・参加者', type:'input', placeholder:'例：11/15 / TL・GL・サブTL' },
+      { id:'content', label:'会議の内容（録音テキスト or メモをそのまま貼り付けてOK）', type:'textarea', rows:9,
+        placeholder:'例：\n・今月来場が目標比90%。残り2週間でイベント追加を決定\n・競合Bが値引き開始。当物件は立地・管理で戦う方針確認\n・Aさんのローン結果が来週出る予定\n\n※ iPadの文字起こしテキストをそのまま貼り付けてもOKです。',
+        hint:'💡 iPad録音 → 文字起こしアプリ → テキストをここにペースト。そのままでOKです。' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+会議の議事録を作成してください。
+
+会議種別：${v.meet_type}
+日時・参加者：${v.date}
+会議内容：
+${v.content}
+
+【決定事項】
+【確認事項・保留事項】
+【アクションアイテム一覧】担当者と期限を明記（わかる範囲で）
+【物件ナレッジとして登録すべき重要事項】
+
+箇条書きで整理してください。`
+  },
+
+  monthly_meeting: {
+    icon:'🏛', title:'会議資料作成', color:'var(--gold)',
+    fields:[
+      { id:'meet_type', label:'会議の種類', type:'select', options:['支社会議（月初・前月振り返り）','中間会議（月半ば・営業GL）','締切会議（月末・営業GL）'] },
+      { id:'result', label:'実績数値', type:'textarea', rows:2, placeholder:'例：来場32組(目標40組)・申込5件(目標8件)・成約3件' },
+      { id:'good_bad', label:'うまくいったこと・課題', type:'textarea', rows:3, placeholder:'例：Instagram反響増加。一方、2回目来場の転換率が低い。' },
+      { id:'cases', label:'案件状況（締切会議の場合）', type:'textarea', rows:4, placeholder:'例：Aさん/302/ローン審査中\nBさん/504/金消契約今月予定\n（不要なら空白でOK）' },
+      { id:'consult', label:'GLに相談・依頼したいこと', type:'textarea', rows:2, placeholder:'例：追加予算の検討をお願いしたい。競合対策の方針を確認したい。' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+${v.meet_type}の報告資料を作成してください。
+
+実績数値：${v.result}
+うまくいったこと・課題：${v.good_bad}
+案件状況：${v.cases||'なし'}
+GL相談事項：${v.consult}
+
+【実績報告（GL向け）】目標比・進捗を含めて整理
+【課題分析と対策案】3つ
+【案件別ステータス】リスク案件は ⚠️ でフラグ（該当する場合）
+【GLへの報告・相談事項】`
+  },
+
+  monthly_ad: {
+    icon:'📣', title:'広告販促計画ドラフト（¥240万）', color:'var(--gold)',
+    fields:[
+      { id:'next_month', label:'翌月', type:'input', placeholder:'例：12月' },
+      { id:'result', label:'今月の集客状況', type:'input', placeholder:'例：来場32組（目標比80%）・ポータル反響が好調' },
+      { id:'theme', label:'翌月の重点テーマ', type:'input', placeholder:'例：ファミリー層強化・年末イベント集客' },
+      { id:'special', label:'特記事項（競合・時期・残戸数など）', type:'textarea', rows:2, placeholder:'例：競合Bが値引き中。残戸のうち2LDKが動いていない。' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+翌月の広告販促計画ドラフトを作成してください。予算は税込240万円です。
+
+翌月：${v.next_month}
+今月の集客状況：${v.result}
+重点テーマ：${v.theme}
+特記事項：${v.special}
+
+【翌月の重点ターゲットと訴求ポイント】（ペルソナ・競合情報を活用）
+【媒体別予算配分案】3パターン（集客強化型 / バランス型 / 成約転換型）
+【申請書ドラフト文面】20日締切に使える形式で
+【Instagram・メルマガのテーマとメッセージToDo】`
+  },
+
+
+  mkt_persona: {
+    icon:'🎯', title:'住戸別ペルソナ設計', color:'var(--red)',
+    fields:[
+      { id:'room_info', label:'住戸情報（複数可）', type:'textarea', rows:4,
+        placeholder:'例：302号室 / 3LDK / 5,200万円 / 7階南向き\n504号室 / 2LDK / 4,800万円 / 10階角部屋' },
+      { id:'sales_phase', label:'販売状況・フェーズ', type:'input',
+        placeholder:'例：第2期販売中 / 残28戸 / ファミリー向けが動いていない' },
+      { id:'area_feature', label:'エリアの特徴・周辺環境', type:'textarea', rows:3,
+        placeholder:'例：小学校徒歩3分・商業施設充実・公園あり・30代ファミリー層が多い街' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+あなたはこの物件専属のマーケティングAI参謀です。以下の住戸情報をもとに各住戸の購入者像（ペルソナ）を詳細に設計してください。
+
+住戸情報：
+${v.room_info}
+販売状況：${v.sales_phase}
+エリア特徴：${v.area_feature}
+
+各住戸について以下の形式で出力してください：
+
+【住戸番号・タイプ】
+▶ ペルソナ名（仮名）・年齢・家族構成
+▶ 職業・年収帯・現住所（最寄り駅まで）
+▶ 趣味・週末の過ごし方・よく見るSNS・情報収集の場所
+▶ 購入動機（なぜ今・なぜマンションを買うのか）
+▶ 価値観の優先順位（①②③）
+▶ 不安・懸念点
+▶ 響くメッセージ（このペルソナに刺さるキャッチコピー）
+▶ 有効な接触媒体（Instagram/メルマガ/チラシ等の優先順位）
+▶ 商談時の最初の切り口
+
+ペルソナは「何歳のファミリー」で終わらず趣味・嗜好・生活動線まで人格として作り込んでください。`
+  },
+
+  mkt_competitor: {
+    icon:'🔍', title:'競合調査・勝ちポイント整理', color:'var(--red)',
+    fields:[
+      { id:'competitor_info', label:'競合物件の情報（わかる範囲でOK）', type:'textarea', rows:5,
+        placeholder:'例：競合A：○○レジデンス / 駅徒歩5分 / 坪275万 / 先着値引き中\n競合B：△△マンション / 駅徒歩8分 / 坪260万 / 2026年6月竣工予定' },
+      { id:'market_trend', label:'最近のエリア・市場の動き（任意）', type:'textarea', rows:2,
+        placeholder:'例：近隣で新規分譲が増加。金利上昇で購買意欲がやや低下。' },
+      { id:'our_weakness', label:'自社物件で弱いと感じるポイント（任意）', type:'input',
+        placeholder:'例：坪単価がやや高い・竣工が少し遅い' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+マーケティングAI参謀として競合分析と当物件の勝ちポイントを整理してください。
+
+競合物件情報：
+${v.competitor_info}
+市場動向：${v.market_trend||'なし'}
+自社の弱み：${v.our_weakness||'なし'}
+
+【競合比較表】
+立地・価格・設備・管理・竣工時期・小学校距離などを項目別に比較
+
+【当物件の勝ちポイント（強く押せる点）】
+各ポイントに「なぜ刺さるか」の理由と使える訴求コピーを添えて
+
+【弱点のカバー方法】
+価格や竣工など負けているポイントをどう打ち消すか
+
+【競合アラートポイント】
+値引き・新規分譲など注意すべき変化と対応策`
+  },
+
+  mkt_ad_plan: {
+    icon:'💰', title:'広告計画ドラフト・予算配分', color:'var(--red)',
+    fields:[
+      { id:'target_month', label:'対象月', type:'input', placeholder:'例：2026年1月' },
+      { id:'current_status', label:'今月の集客状況・課題', type:'textarea', rows:3,
+        placeholder:'例：来場32組（目標比80%）。ポータル反響は好調だがInstagramからの来場が少ない。2LDKが動いていない。' },
+      { id:'next_theme', label:'翌月の重点テーマ・狙いたいペルソナ', type:'input',
+        placeholder:'例：ファミリー層強化・年末イベントへの集客・2LDK成約促進' },
+      { id:'special_notes', label:'特記事項（競合・時期・イベント予定など）', type:'textarea', rows:2,
+        placeholder:'例：競合Aが値引きキャンペーン中。GW前で集客しやすい時期。' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+翌月の広告販促計画ドラフトを作成してください。月次広告予算は税込240万円です。
+
+対象月：${v.target_month}
+今月の集客状況・課題：${v.current_status}
+翌月の重点テーマ：${v.next_theme}
+特記事項：${v.special_notes}
+
+【翌月の重点ターゲットと訴求ポイント】ペルソナ・競合勝ちポイントを活用して具体的に
+
+【媒体別予算配分案 3パターン】
+● PLAN A — 集客強化型（来場数が目標未達の場合）各媒体の金額と理由
+● PLAN B — バランス型（通常月の推奨）各媒体の金額と理由
+● PLAN C — 成約転換型（来場は十分・成約率を上げたい場合）各媒体の金額と理由
+
+【広告申請書ドラフト文面】20日締切に使える形式で
+
+【月間コンテンツToDo】Instagram・メルマガ・チラシの今月やること一覧`
+  },
+
+  mkt_instagram: {
+    icon:'📸', title:'Instagram投稿文作成', color:'var(--red)',
+    fields:[
+      { id:'post_theme', label:'今回の投稿テーマ', type:'input',
+        placeholder:'例：小学校の近さ訴求 / イベント告知 / モデルルームの魅力' },
+      { id:'target_persona', label:'ターゲットペルソナ', type:'input',
+        placeholder:'例：子育てファミリー（30代共働き） / 住み替えシニア（40〜50代）' },
+      { id:'post_type', label:'投稿タイプ', type:'select',
+        options:['フィード投稿（写真の説明文）','ストーリーズ（短く・アクション誘導）','リール（動画説明文）','全タイプ（複数パターン）'] },
+      { id:'tone', label:'トーン', type:'select',
+        options:['親しみやすく・温かい','信頼感・落ち着いた雰囲気','ワクワク・期待感','シンプル・スタイリッシュ'] },
+      { id:'cta', label:'誘導したいアクション', type:'input',
+        placeholder:'例：来場予約 / 資料請求 / イベント申込' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+この物件のInstagram投稿文を作成してください。物件の強み・ペルソナ・競合勝ちポイントを踏まえてください。
+
+投稿テーマ：${v.post_theme}
+ターゲットペルソナ：${v.target_persona}
+投稿タイプ：${v.post_type}
+トーン：${v.tone}
+誘導アクション：${v.cta}
+
+【投稿本文】改行・絵文字を使って読みやすく。ペルソナの生活シーンをイメージさせる表現で。
+
+【ハッシュタグ】15〜20個。地域名・物件特徴・ターゲット属性を組み合わせて。
+
+【投稿のねらい・補足】どんな層に・なぜ響くかの解説`
+  },
+
+  mkt_mailmag: {
+    icon:'✉️', title:'メルマガ文章作成', color:'var(--red)',
+    fields:[
+      { id:'mail_theme', label:'メルマガのテーマ', type:'input',
+        placeholder:'例：来月のイベント告知 / 物件の強みPR / 残戸数のお知らせ' },
+      { id:'target_segment', label:'配信ターゲット', type:'select',
+        options:['来場済み・検討中のお客様全員','子育てファミリー層に絞って','住み替えシニア層に絞って','資料請求のみ・未来場のお客様'] },
+      { id:'mail_goal', label:'このメルマガのゴール', type:'input',
+        placeholder:'例：再来場につなげたい / イベント申込を増やしたい' },
+      { id:'key_info', label:'必ず入れたい情報（任意）', type:'textarea', rows:3,
+        placeholder:'例：○月○日にモデルルームイベント開催。先着○組限定。残戸数○戸。' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+この物件のメルマガ文章を作成してください。ターゲット層に響くトーンで仕上げてください。
+
+テーマ：${v.mail_theme}
+配信ターゲット：${v.target_segment}
+ゴール：${v.mail_goal}
+必須情報：${v.key_info||'なし'}
+
+【件名（3パターン）】開封率が上がる件名をA/Bテスト用に3つ。
+
+【本文】
+書き出し（読み手の状況に寄り添う一言）→ メインコンテンツ → 物件の強みの自然な組み込み → CTA（行動を促す一文） → 締めの一言
+
+【配信のポイント】このメルマガが刺さる理由と最適な配信タイミング`
+  },
+
+  mkt_video: {
+    icon:'🎬', title:'動画コンテンツ企画提案', color:'var(--red)',
+    fields:[
+      { id:'sales_phase', label:'現在の販売フェーズ・状況', type:'input',
+        placeholder:'例：販売開始前 / 第2期販売中・来場数が課題 / 残戸少なく最終フェーズ' },
+      { id:'video_purpose', label:'動画で達成したいこと', type:'select',
+        options:['来場前の期待感・認知拡大','物件の魅力をリアルに伝えたい','ターゲット層の感情を動かしたい','信頼感・安心感を伝えたい','全フェーズで使えるコンテンツ一式'] },
+      { id:'budget_feel', label:'制作イメージ', type:'select',
+        options:['スマホ撮影でOK・手軽に作りたい','ある程度クオリティを上げたい','プロ制作を検討している','まず企画だけ考えてほしい'] },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+この物件の動画コンテンツ企画を3〜4本提案してください。ペルソナ・競合勝ちポイント・販売フェーズを踏まえてください。
+
+販売フェーズ：${v.sales_phase}
+動画の目的：${v.video_purpose}
+制作イメージ：${v.budget_feel}
+
+各企画について：
+
+【動画タイトル】
+▶ ターゲットペルソナ
+▶ 尺・形式（例：30秒リール / 2分YouTube）
+▶ 内容・シナリオ概要
+▶ 使用する媒体（Instagram / YouTube / 商談室モニター等）
+▶ 制作のポイント
+▶ 期待効果`
+  },
+
+  know_consult: {
+    icon:'💡', title:'商談前 — 関連ナレッジ呼び出し', color:'var(--know)',
+    fields:[
+      { id:'cust_attr', label:'来場顧客の属性', type:'input',
+        placeholder:'例：30代共働き夫婦・子3歳・賃貸卒業検討・小学校重視' },
+      { id:'room_type', label:'検討住戸・タイプ', type:'input',
+        placeholder:'例：302号室・3LDK・5,200万円' },
+      { id:'visit_count', label:'来場回数・現状', type:'input',
+        placeholder:'例：3回目来場・価格懸念あり・ローン不安' },
+    ],
+    prompt:(v) => {
+      const allKnow = loadKnowledge();
+      const knowText = allKnow.length > 0
+        ? allKnow.map((k,i) => `[${k.type_label}] ${k.title}\n${k.content}\n（ペルソナ：${k.persona}）`).join('\n\n')
+        : '（まだナレッジが登録されていません）';
+      return `${buildContext()}
+
+あなたはこの物件専属のナレッジAI参謀です。
+蓄積されたナレッジを参照し、今日の商談に使えるものを厳選して提示してください。
+
+【今日の来場顧客】
+属性：${v.cust_attr}
+検討住戸：${v.room_type}
+来場状況：${v.visit_count}
+
+【蓄積済みナレッジ一覧】
+${knowText}
+
+以下の形式で出力してください：
+
+【今日の商談に使えるナレッジ TOP3】
+各ナレッジについて：
+▶ ナレッジ名
+▶ なぜこの顧客に使えるか（理由）
+▶ 商談での使い方・タイミング
+▶ 具体的なセリフ例
+
+【今日の商談で特に意識すること】
+（ナレッジを踏まえた上での商談の進め方）`;
+    }
+  },
+
+  adhoc: {
+    icon:'⚡', title:'自由相談', color:'var(--know)',
+    fields:[
+      { id:'question', label:'相談・依頼内容', type:'textarea', rows:6,
+        placeholder:'例：\n・競合が値引きを始めた。どう対応すればいい？\n・来月のイベント企画を考えてほしい\n・2回目来場につながらない原因と対策を教えて\n・〇〇さんへのフォローレターを書いて\n・Instagramの投稿文を作って' },
+    ],
+    prompt:(v)=>`${buildContext()}
+
+あなたはこの物件専属のAI参謀です。物件情報・強み・ペルソナ・競合状況をすべて踏まえた上で、以下の相談・依頼に現場で使える具体的な回答をしてください。
+
+${v.question}`
+  },
+};
+
+// =====================
+// FORM RENDERING
+// =====================
+function showForm(key) {
+  currentFormKey = key;
+  const f = FORMS[key];
+  const panel = document.getElementById('formPanel');
+
+  let html = `<div class="form-head">
+    <div class="fh-icon">${f.icon}</div>
+    <div class="fh-title">${f.title}</div>
+    <button class="fh-back" onclick="backToMenu()">← 戻る</button>
+  </div>
+  ${contextBadgeHtml()}`;
+
+  f.fields.forEach(fd => {
+    html += `<div class="field">
+      <label class="f-label" for="ff_${fd.id}">${fd.label}</label>
+      ${fd.hint ? `<div class="f-hint">${fd.hint}</div>` : ''}`;
+
+    if (fd.type === 'input') {
+      html += `<input class="f-input" type="text" id="ff_${fd.id}" placeholder="${fd.placeholder||''}">`;
+    } else if (fd.type === 'textarea') {
+      html += `<textarea class="f-textarea" id="ff_${fd.id}" rows="${fd.rows||4}" placeholder="${fd.placeholder||''}"></textarea>`;
+    } else if (fd.type === 'select') {
+      html += `<select class="f-select" id="ff_${fd.id}">${fd.options.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    }
+    html += `</div>`;
+  });
+
+  html += `
+  <div class="error-box" id="errBox"></div>
+  <button class="submit-btn" id="subBtn" onclick="submitForm()">
+    <div class="spinner"></div>
+    <span>AI参謀に送信する</span>
+  </button>
+  <div class="result-box" id="resBox">
+    <div class="result-head">
+      <span class="result-head-label">AI参謀からの出力</span>
+      <button class="copy-btn" onclick="copyResult()">コピー</button>
+    </div>
+    <div class="result-body" id="resBody"></div>
+  </div>`;
+
+  panel.innerHTML = html;
+  panel.classList.add('visible');
+
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'none';
+    panel.scrollIntoView({ behavior: 'smooth' });
+    setBnActive(1);
+  }
+}
+
+function backToMenu() {
+  currentFormKey = null;
+  document.getElementById('formPanel').classList.remove('visible');
+  document.getElementById('knowPanel').classList.remove('visible');
+  document.getElementById('buyerPanel').classList.remove('visible');
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'block';
+    setBnActive(0);
+  }
+}
+
+// =====================
+// SUBMIT
+// =====================
+async function submitForm() {
+  if (!currentFormKey) return;
+  const f = FORMS[currentFormKey];
+  const btn = document.getElementById('subBtn');
+  const err = document.getElementById('errBox');
+  const res = document.getElementById('resBox');
+  const resBody = document.getElementById('resBody');
+
+  const vals = {};
+  f.fields.forEach(fd => {
+    const el = document.getElementById(`ff_${fd.id}`);
+    vals[fd.id] = el ? el.value.trim() : '';
+  });
+
+  // Validate first required field
+  const first = f.fields[0];
+  if (!vals[first.id]) {
+    err.textContent = `「${first.label}」を入力してください`;
+    err.classList.add('visible');
+    return;
+  }
+
+  err.classList.remove('visible');
+  res.classList.remove('visible');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  try {
+    const prompt = f.prompt(vals);
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${config.apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const ed = await response.json().catch(()=>({}));
+      throw new Error(ed?.error?.message || `APIエラー (${response.status})`);
+    }
+
+    const data = await response.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('AIからの返答が空でした');
+
+    resBody.textContent = text;
+    res.classList.add('visible');
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.innerWidth <= 600) setBnActive(2);
+
+  } catch(e) {
+    err.textContent = e.message || '通信エラーが発生しました';
+    err.classList.add('visible');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function copyResult() {
+  const t = document.getElementById('resBody')?.textContent;
+  if (!t) return;
+  navigator.clipboard.writeText(t).then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+
+// =====================
+// MOBILE NAV
+// =====================
+function setBnActive(idx) {
+  document.querySelectorAll('.bn-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+}
+function mobileMenu() {
+  document.getElementById('menuPanel').style.display = 'block';
+  document.getElementById('formPanel').classList.remove('visible');
+  setBnActive(0);
+}
+function mobileForm() {
+  if (!currentFormKey) return;
+  document.getElementById('menuPanel').style.display = 'none';
+  document.getElementById('formPanel').classList.add('visible');
+  setBnActive(1);
+}
+function mobileResult() {
+  const r = document.getElementById('resBox');
+  if (r) r.scrollIntoView({ behavior: 'smooth' });
+  setBnActive(2);
+}
+
+// =====================
+// KNOWLEDGE AGENT
+// =====================
+
+const KNOW_KEY = 'tl_knowledge_v1';
+
+function loadKnowledge() {
+  try { return JSON.parse(localStorage.getItem(KNOW_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveKnowledge(list) {
+  localStorage.setItem(KNOW_KEY, JSON.stringify(list));
+}
+
+function deleteKnowledge(id) {
+  if (!confirm('このナレッジを削除しますか？')) return;
+  const list = loadKnowledge().filter(k => k.id !== id);
+  saveKnowledge(list);
+  showKnowList(); // refresh
+}
+
+// ─── ナレッジ登録フォームを表示 ───────────────────────────────
+function showKnowRegister() {
+  currentFormKey = '__know_register__';
+  const panel = document.getElementById('formPanel');
+
+  panel.innerHTML = `
+    <div class="form-head">
+      <div class="fh-icon">✍️</div>
+      <div class="fh-title" style="color:var(--know)">ナレッジを登録する</div>
+      <button class="fh-back" onclick="backToMenu()">← 戻る</button>
+    </div>
+    ${contextBadgeHtml()}
+
+    <div class="field">
+      <label class="f-label">ナレッジの種類</label>
+      <select class="f-select" id="kn_type">
+        <option value="appeal">刺さった訴求（お客様が前のめりになった）</option>
+        <option value="rebuttal">反論突破（懸念を解消できた）</option>
+        <option value="insight">気づき・発見（意外な反応・傾向）</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="f-label">タイトル（一言で）</label>
+      <input class="f-input" type="text" id="kn_title" placeholder="例：管理費を日割り換算で競合比較すると納得率が高い">
+    </div>
+
+    <div class="field">
+      <label class="f-label">どんなペルソナに有効か</label>
+      <input class="f-input" type="text" id="kn_persona" placeholder="例：子育てファミリー・30代共働き / 住み替えシニア・資産価値重視">
+    </div>
+
+    <div class="field">
+      <label class="f-label">具体的な内容（何をしたら・何が起きたか）</label>
+      <textarea class="f-textarea" id="kn_content" rows="4"
+        placeholder="例：管理費の話になった際、競合A・Bと1日あたりの金額に換算して比較した。&#10;「1日あたり約200円の差でラウンジ・EV充電・宅配BOXが使える」と伝えたところ&#10;シニア層の奥様が「それなら安いわね」と表情が変わり、懸念が解消された。"></textarea>
+    </div>
+
+    <div class="field">
+      <label class="f-label">使うタイミング・注意点（任意）</label>
+      <input class="f-input" type="text" id="kn_timing" placeholder="例：管理費への反論が出た直後・比較表を見せながら使う">
+    </div>
+
+    <div class="field">
+      <label class="f-label">AIによる整形・補足を追加する（任意）</label>
+      <div class="f-hint">💡 AIがナレッジをより使いやすい形に整形・補完します。空欄でも登録できます。</div>
+      <textarea class="f-textarea" id="kn_raw" rows="3"
+        placeholder="追加で伝えたいことがあれば（商談の流れ・顧客の反応など）"></textarea>
+    </div>
+
+    <div class="error-box" id="knErrBox"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="save-know-btn" onclick="registerKnowledge(false)">
+        📚 そのまま保存
+      </button>
+      <button class="save-know-btn" style="background:var(--ai)" onclick="registerKnowledge(true)">
+        ⬡ AIで整形してから保存
+      </button>
+    </div>
+    <div class="save-success" id="knSuccess">✓ ナレッジを登録しました！次の商談から活用できます。</div>
+  `;
+
+  panel.classList.add('visible');
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'none';
+    setBnActive(1);
+  }
+}
+
+async function registerKnowledge(useAI) {
+  const typeEl = document.getElementById('kn_type');
+  const title  = document.getElementById('kn_title').value.trim();
+  const persona= document.getElementById('kn_persona').value.trim();
+  const content= document.getElementById('kn_content').value.trim();
+  const timing = document.getElementById('kn_timing').value.trim();
+  const raw    = document.getElementById('kn_raw').value.trim();
+  const err    = document.getElementById('knErrBox');
+  const success= document.getElementById('knSuccess');
+
+  if (!title) { err.textContent='タイトルを入力してください'; err.classList.add('visible'); return; }
+  if (!content) { err.textContent='具体的な内容を入力してください'; err.classList.add('visible'); return; }
+  err.classList.remove('visible');
+  success.classList.remove('visible');
+
+  const typeMap = { appeal:'刺さった訴求', rebuttal:'反論突破', insight:'気づき・発見' };
+  const typeClass = { appeal:'kc-type-appeal', rebuttal:'kc-type-rebuttal', insight:'kc-type-insight' };
+
+  let finalContent = content;
+  let finalTitle = title;
+
+  if (useAI) {
+    const btns = document.querySelectorAll('.save-know-btn');
+    btns.forEach(b => { b.disabled=true; b.textContent='AIが整形中...'; });
+    try {
+      const prompt = `${buildContext()}
+
+以下の商談ナレッジを、次の商談で誰でも使えるよう整形・補完してください。
+
+種類：${typeMap[typeEl.value]}
+タイトル：${title}
+有効なペルソナ：${persona||'未指定'}
+内容：${content}
+使うタイミング：${timing||'未指定'}
+追加情報：${raw||'なし'}
+
+以下の形式で出力してください（余計な説明は不要）：
+
+【タイトル（改善版）】
+【有効なペルソナ】
+【何をするか（一文）】
+【具体的な手順・セリフ】
+【使うタイミング】
+【なぜ刺さるか（心理的理由）】
+【注意点・バリエーション】`;
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${config.apiKey}`,
+        { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.5,maxOutputTokens:1024} }) }
+      );
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) {
+        finalContent = text;
+        // タイトル行を抽出して上書き
+        const m = text.match(/[【]タイトル[^】]*[】]\s*(.+)/m);
+        if (m) finalTitle = m[1].trim();
+      }
+    } catch(e) { /* AI失敗してもそのまま保存 */ }
+    btns.forEach(b => { b.disabled=false; });
+  }
+
+  const list = loadKnowledge();
+  const newItem = {
+    id: 'KN' + String(list.length + 1).padStart(3,'0'),
+    type: typeEl.value,
+    type_label: typeMap[typeEl.value],
+    type_class: typeClass[typeEl.value],
+    title: finalTitle,
+    persona: persona || '全ペルソナ',
+    content: finalContent,
+    timing: timing,
+    date: new Date().toLocaleDateString('ja-JP', {month:'2-digit',day:'2-digit'}),
+  };
+  list.push(newItem);
+  saveKnowledge(list);
+
+  success.classList.add('visible');
+  // フォームリセット
+  ['kn_title','kn_persona','kn_content','kn_timing','kn_raw'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value='';
+  });
+}
+
+// ─── ナレッジ一覧パネルを表示 ─────────────────────────────────
+function showKnowList(filterType='all') {
+  currentFormKey = '__know_list__';
+  const list = loadKnowledge();
+
+  // フォームパネルを非表示、ナレッジパネルを表示
+  document.getElementById('formPanel').classList.remove('visible');
+  const panel = document.getElementById('knowPanel');
+
+  const counts = { all: list.length, appeal: 0, rebuttal: 0, insight: 0 };
+  list.forEach(k => { if (counts[k.type] !== undefined) counts[k.type]++; });
+
+  const filtered = filterType === 'all' ? list : list.filter(k => k.type === filterType);
+
+  const cardsHtml = filtered.length === 0
+    ? `<div class="know-empty">
+        <div class="know-empty-icon">📭</div>
+        ${list.length === 0
+          ? 'まだナレッジが登録されていません。<br>商談の後に「ナレッジを登録する」から<br>蓄積を始めましょう。'
+          : 'このカテゴリのナレッジはまだありません。'}
+       </div>`
+    : filtered.slice().reverse().map(k => `
+        <div class="know-card">
+          <div class="know-card-head">
+            <span class="kc-id">${k.id}</span>
+            <span class="kc-type ${k.type_class}">${k.type_label}</span>
+            <span class="kc-persona">${k.persona}</span>
+            <span class="kc-date">${k.date}</span>
+          </div>
+          <div class="know-card-body">
+            <div class="kc-title">${k.title}</div>
+            <div class="kc-content">${k.content.replace(/\n/g,'<br>').substring(0,200)}${k.content.length>200?'…':''}</div>
+          </div>
+          <div class="know-card-foot">
+            <button class="kc-del" onclick="deleteKnowledge('${k.id}')">🗑 削除</button>
+          </div>
+        </div>`).join('');
+
+  panel.innerHTML = `
+    <div class="know-header">
+      <div class="kh-icon">📚</div>
+      <div class="kh-title">ナレッジ一覧</div>
+      <button class="kh-back" onclick="closeKnowPanel()">← 戻る</button>
+    </div>
+
+    <div class="know-stats">
+      <div class="ks-card"><div class="ks-num">${counts.all}</div><div class="ks-label">総ナレッジ数</div></div>
+      <div class="ks-card"><div class="ks-num">${counts.appeal}</div><div class="ks-label">刺さった訴求</div></div>
+      <div class="ks-card"><div class="ks-num">${counts.rebuttal}</div><div class="ks-label">反論突破</div></div>
+    </div>
+
+    <div class="know-filter">
+      <button class="kf-btn ${filterType==='all'?'active':''}" onclick="showKnowList('all')">すべて</button>
+      <button class="kf-btn ${filterType==='appeal'?'active':''}" onclick="showKnowList('appeal')">刺さった訴求</button>
+      <button class="kf-btn ${filterType==='rebuttal'?'active':''}" onclick="showKnowList('rebuttal')">反論突破</button>
+      <button class="kf-btn ${filterType==='insight'?'active':''}" onclick="showKnowList('insight')">気づき・発見</button>
+    </div>
+
+    <div class="know-list">${cardsHtml}</div>
+  `;
+
+  panel.classList.add('visible');
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'none';
+    setBnActive(1);
+  }
+}
+
+function closeKnowPanel() {
+  currentFormKey = null;
+  document.getElementById('knowPanel').classList.remove('visible');
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'block';
+    setBnActive(0);
+  }
+}
+
+
+// =====================
+// BUYER ANALYSIS
+// =====================
+const BUYER_KEY = 'tl_buyers_v1';
+
+function loadBuyers() {
+  try { return JSON.parse(localStorage.getItem(BUYER_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveBuyers(list) { localStorage.setItem(BUYER_KEY, JSON.stringify(list)); }
+function deleteBuyer(id) {
+  if (!confirm('この契約者データを削除しますか？')) return;
+  saveBuyers(loadBuyers().filter(b => b.id !== id));
+  showBuyerList();
+}
+
+// ─── 登録フォーム ─────────────────────────────────────────────
+function showBuyerRegister() {
+  currentFormKey = '__buyer_register__';
+  const panel = document.getElementById('formPanel');
+  panel.innerHTML = `
+    <div class="form-head">
+      <div class="fh-icon">📝</div>
+      <div class="fh-title" style="color:var(--teal)">契約者データを登録する</div>
+      <button class="fh-back" onclick="backToMenu()">← 戻る</button>
+    </div>
+    ${contextBadgeHtml()}
+
+    <div class="field">
+      <label class="f-label">住戸番号・タイプ</label>
+      <input class="f-input" type="text" id="byr_room" placeholder="例：302号室・3LDK・5,200万円">
+    </div>
+    <div class="field">
+      <label class="f-label">契約者の属性</label>
+      <input class="f-input" type="text" id="byr_attr" placeholder="例：34歳・共働き夫婦・子3歳・IT企業＋看護師">
+    </div>
+    <div class="field">
+      <label class="f-label">現住所（最寄り駅・エリア）</label>
+      <input class="f-input" type="text" id="byr_area" placeholder="例：○○駅徒歩8分の賃貸マンション（当物件より1駅）">
+    </div>
+    <div class="field">
+      <label class="f-label">来場のきっかけ・媒体</label>
+      <select class="f-select" id="byr_media">
+        <option>SUUMOポータル</option>
+        <option>at home</option>
+        <option>Instagram広告</option>
+        <option>折込チラシ</option>
+        <option>DM・メルマガ</option>
+        <option>紹介・口コミ</option>
+        <option>現地看板・通りがかり</option>
+        <option>その他</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="f-label">購入の決め手（上位2〜3つ）</label>
+      <input class="f-input" type="text" id="byr_reason" placeholder="例：小学校の近さ・駅徒歩1分・管理体制への安心感">
+    </div>
+    <div class="field">
+      <label class="f-label">購入動機・背景</label>
+      <textarea class="f-textarea" id="byr_motive" rows="3"
+        placeholder="例：子どもの小学校入学前に環境を決めたかった。賃貸の更新タイミングと重なり決断。夫がローン審査を不安視していたが奥様が主導した。"></textarea>
+    </div>
+    <div class="field">
+      <label class="f-label">商談でうまくいった訴求（任意）</label>
+      <input class="f-input" type="text" id="byr_appeal" placeholder="例：小学校まで一緒に歩いてみたシミュレーション">
+    </div>
+    <div class="field">
+      <label class="f-label">来場〜契約までの期間・回数</label>
+      <input class="f-input" type="text" id="byr_period" placeholder="例：初来場から3週間・来場4回">
+    </div>
+
+    <div class="error-box" id="byrErrBox"></div>
+    <button class="save-know-btn" style="background:var(--teal)" onclick="registerBuyer()">
+      📊 契約者データを保存
+    </button>
+    <div class="save-success" id="byrSuccess">✓ 登録しました！データが蓄積されていきます。</div>
+  `;
+  panel.classList.add('visible');
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'none';
+    setBnActive(1);
+  }
+}
+
+function registerBuyer() {
+  const room   = document.getElementById('byr_room').value.trim();
+  const attr   = document.getElementById('byr_attr').value.trim();
+  const area   = document.getElementById('byr_area').value.trim();
+  const media  = document.getElementById('byr_media').value;
+  const reason = document.getElementById('byr_reason').value.trim();
+  const motive = document.getElementById('byr_motive').value.trim();
+  const appeal = document.getElementById('byr_appeal').value.trim();
+  const period = document.getElementById('byr_period').value.trim();
+  const err    = document.getElementById('byrErrBox');
+  const success= document.getElementById('byrSuccess');
+
+  if (!room) { err.textContent='住戸番号を入力してください'; err.classList.add('visible'); return; }
+  if (!attr) { err.textContent='契約者の属性を入力してください'; err.classList.add('visible'); return; }
+  err.classList.remove('visible');
+  success.classList.remove('visible');
+
+  const list = loadBuyers();
+  list.push({
+    id: 'BYR' + String(list.length + 1).padStart(3,'0'),
+    room, attr, area, media, reason, motive, appeal, period,
+    date: new Date().toLocaleDateString('ja-JP', {month:'2-digit', day:'2-digit'}),
+  });
+  saveBuyers(list);
+  success.classList.add('visible');
+  ['byr_room','byr_attr','byr_area','byr_reason','byr_motive','byr_appeal','byr_period']
+    .forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+}
+
+// ─── 一覧表示 ─────────────────────────────────────────────────
+function showBuyerList() {
+  currentFormKey = '__buyer_list__';
+  const list = loadBuyers();
+  document.getElementById('formPanel').classList.remove('visible');
+  const panel = document.getElementById('buyerPanel');
+
+  // 媒体集計
+  const mediaCounts = {};
+  list.forEach(b => { mediaCounts[b.media] = (mediaCounts[b.media]||0)+1; });
+  const topMedia = Object.entries(mediaCounts).sort((a,b)=>b[1]-a[1])[0];
+
+  const cardsHtml = list.length === 0
+    ? `<div class="know-empty"><div class="know-empty-icon">📭</div>まだ契約者データがありません。<br>成約のたびに登録していきましょう。</div>`
+    : list.slice().reverse().map(b => `
+      <div class="buyer-card">
+        <div class="bc-head">
+          <span class="bc-id">${b.id}</span>
+          <span class="bc-room">${b.room}</span>
+          <span class="bc-media">${b.media}</span>
+          <span class="bc-date">${b.date}</span>
+        </div>
+        <div class="bc-body">
+          <div class="bc-field"><strong>属性</strong>${b.attr}</div>
+          <div class="bc-field"><strong>居住エリア</strong>${b.area||'—'}</div>
+          <div class="bc-field"><strong>決め手</strong>${b.reason||'—'}</div>
+          <div class="bc-field"><strong>来場〜契約</strong>${b.period||'—'}</div>
+          <div class="bc-field" style="grid-column:span 2"><strong>購入動機</strong>${b.motive||'—'}</div>
+        </div>
+        <div class="bc-foot">
+          <button class="bc-del" onclick="deleteBuyer('${b.id}')">🗑 削除</button>
+        </div>
+      </div>`).join('');
+
+  panel.innerHTML = `
+    <div class="buyer-header">
+      <div class="fh-icon">👥</div>
+      <div class="bh-title">契約者一覧</div>
+      <button class="bh-back" onclick="closeBuyerPanel()">← 戻る</button>
+    </div>
+    <div class="buyer-stats">
+      <div class="bs-card"><div class="bs-num">${list.length}</div><div class="bs-label">総契約数</div></div>
+      <div class="bs-card"><div class="bs-num">${[...new Set(list.map(b=>b.media))].length}</div><div class="bs-label">来場媒体数</div></div>
+      <div class="bs-card"><div class="bs-num">${topMedia ? topMedia[1] : 0}</div><div class="bs-label">${topMedia ? topMedia[0]+'が最多' : '媒体データなし'}</div></div>
+      <div class="bs-card"><div class="bs-num">${list.filter(b=>b.motive).length}</div><div class="bs-label">動機登録済み</div></div>
+    </div>
+    <div class="buyer-list">${cardsHtml}</div>
+  `;
+  panel.classList.add('visible');
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'none';
+    setBnActive(1);
+  }
+}
+
+function closeBuyerPanel() {
+  currentFormKey = null;
+  document.getElementById('buyerPanel').classList.remove('visible');
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'block';
+    setBnActive(0);
+  }
+}
+
+// ─── AI分析実行 ───────────────────────────────────────────────
+async function runAnalysis(mode) {
+  const list = loadBuyers();
+  if (list.length === 0) {
+    alert('契約者データがまだ登録されていません。\nまず「契約者データを登録する」から入力してください。');
+    return;
+  }
+
+  // 分析パネルをフォームパネルに表示
+  currentFormKey = '__buyer_analysis__';
+  document.getElementById('buyerPanel').classList.remove('visible');
+  const panel = document.getElementById('formPanel');
+
+  const modeLabel = {
+    trend: '契約者の傾向分析',
+    remaining: '空き住戸の販売戦略',
+    ad: '広告戦略への反映'
+  };
+
+  // 残戸・広告モードの場合は追加入力が必要
+  let extraHtml = '';
+  if (mode === 'remaining') {
+    extraHtml = `
+      <div class="field">
+        <label class="f-label">現在の残戸情報</label>
+        <textarea class="f-textarea" id="ana_remaining" rows="3"
+          placeholder="例：残18戸。2LDK 8戸・3LDK 10戸。2LDKが特に動いていない。価格帯4,200万〜5,800万円。"></textarea>
+      </div>`;
+  } else if (mode === 'ad') {
+    extraHtml = `
+      <div class="field">
+        <label class="f-label">来月の広告予算・課題</label>
+        <textarea class="f-textarea" id="ana_adinfo" rows="3"
+          placeholder="例：予算240万円。来場数が目標比80%。Instagramからの反響が少ない。"></textarea>
+      </div>`;
+  }
+
+  panel.innerHTML = `
+    <div class="form-head">
+      <div class="fh-icon">🔬</div>
+      <div class="fh-title" style="color:var(--teal)">${modeLabel[mode]}</div>
+      <button class="fh-back" onclick="backToMenu()">← 戻る</button>
+    </div>
+    ${contextBadgeHtml()}
+    <div style="padding:8px 12px; background:var(--teal-light); border:1px solid var(--teal-border); border-radius:var(--r); font-size:11px; color:var(--teal);">
+      📊 登録済み契約者データ <strong>${list.length}件</strong> をもとに分析します
+    </div>
+    ${extraHtml}
+    <div class="error-box" id="anaErr"></div>
+    <button class="analyze-btn" id="anaBtn" onclick="executeAnalysis('${mode}')">
+      <div class="analyze-spinner"></div>
+      <span>AI分析を実行する</span>
+    </button>
+    <div class="analysis-box" id="anaBox">
+      <div class="ab-head">
+        <span class="ab-label">分析結果</span>
+        <button class="ab-copy" onclick="copyAnalysis()">コピー</button>
+      </div>
+      <div class="ab-body" id="anaBody"></div>
+    </div>
+  `;
+  panel.classList.add('visible');
+  if (window.innerWidth <= 600) {
+    document.getElementById('menuPanel').style.display = 'none';
+    setBnActive(1);
+  }
+}
+
+async function executeAnalysis(mode) {
+  const list = loadBuyers();
+  const btn  = document.getElementById('anaBtn');
+  const err  = document.getElementById('anaErr');
+  const box  = document.getElementById('anaBox');
+  const body = document.getElementById('anaBody');
+
+  // 追加入力値取得
+  const remaining = document.getElementById('ana_remaining')?.value.trim() || '';
+  const adinfo    = document.getElementById('ana_adinfo')?.value.trim() || '';
+
+  // 契約者データをテキスト化
+  const buyerText = list.map((b,i) =>
+    `[${b.id}] ${b.room} / ${b.attr} / 居住：${b.area||'不明'} / 媒体：${b.media} / 決め手：${b.reason||'不明'} / 動機：${b.motive||'不明'} / 刺さった訴求：${b.appeal||'不明'} / 来場〜契約：${b.period||'不明'}`
+  ).join('\n');
+
+  let prompt = '';
+
+  if (mode === 'trend') {
+    prompt = `${buildContext()}
+
+あなたはこの物件専属の契約者分析AI参謀です。
+以下の契約者データ${list.length}件を分析し、傾向をまとめてください。
+
+【契約者データ】
+${buyerText}
+
+以下の形式で分析してください：
+
+【契約者の傾向サマリー】
+家族構成・年代・職業・居住エリアの傾向を数値感覚で
+
+【来場媒体の傾向】
+どの媒体からが多いか・費用対効果の考察
+
+【購入の決め手ランキング】
+よく挙がっている決め手TOP3とその理由
+
+【購入動機のパターン】
+どんな背景・タイミングで買っているか
+
+【ペルソナ設定との照合】
+当初のペルソナ仮説と実際の購入者のズレ・一致
+
+【今後の販売に活かせる示唆】
+このデータから読み取れる次の一手`;
+
+  } else if (mode === 'remaining') {
+    prompt = `${buildContext()}
+
+契約者データをもとに、空き住戸の販売戦略を提案してください。
+
+【契約者データ（${list.length}件）】
+${buyerText}
+
+【残戸情報】
+${remaining || '（未入力）'}
+
+以下の形式で戦略を提案してください：
+
+【契約者データから見えるターゲット傾向】
+実際に買った人の特徴サマリー
+
+【残戸に対する推奨ターゲット】
+住戸タイプ別に「誰を狙うべきか」をペルソナ形式で
+
+【残戸ごとの訴求軸】
+各タイプの住戸でどの強みを前面に出すか
+
+【成約につながりやすい商談アプローチ】
+契約者データから読み取れる「決め手パターン」を活用した商談の進め方
+
+【短期・中期の販売優先順位】
+どの住戸から動かすべきか・理由`;
+
+  } else if (mode === 'ad') {
+    prompt = `${buildContext()}
+
+契約者データをもとに、来月の広告戦略を最適化してください。
+
+【契約者データ（${list.length}件）】
+${buyerText}
+
+【来月の広告情報】
+${adinfo || '（未入力・予算240万円）'}
+
+以下の形式で提案してください：
+
+【媒体別の成果実績（契約者データより）】
+どの媒体から実際に契約につながっているか
+
+【来月の推奨媒体配分】
+データに基づいた予算配分の根拠付き提案（合計240万円）
+
+【ターゲティング設定の提案】
+Instagram・ポータルのターゲット属性設定（年齢・地域・興味関心）
+
+【訴求メッセージの方向性】
+実際の決め手データから導く「刺さるコピー」の軸
+
+【前月から変えるべき点・継続すべき点】
+データドリブンな改善提案`;
+  }
+
+  err.classList.remove('visible');
+  box.classList.remove('visible');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${config.apiKey}`,
+      { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          contents:[{parts:[{text:prompt}]}],
+          generationConfig:{temperature:0.6, maxOutputTokens:2048}
+        })
+      }
+    );
+    if (!response.ok) throw new Error(`APIエラー (${response.status})`);
+    const data = await response.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('AIからの返答が空でした');
+    body.textContent = text;
+    box.classList.add('visible');
+    box.scrollIntoView({behavior:'smooth', block:'start'});
+    if (window.innerWidth <= 600) setBnActive(2);
+  } catch(e) {
+    err.textContent = e.message || '通信エラーが発生しました';
+    err.classList.add('visible');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function copyAnalysis() {
+  const t = document.getElementById('anaBody')?.textContent;
+  if (!t) return;
+  navigator.clipboard.writeText(t).then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+
+
+</script>
+</body>
+</html>

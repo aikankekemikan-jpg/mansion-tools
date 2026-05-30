@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>COMPASS — 再構築の伴走エージェント</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Noto+Sans+JP:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --bg:#0a0c0a;
+  --bg2:#111410;
+  --bg3:#181c16;
+  --bg4:#202520;
+  --line:rgba(255,255,255,0.07);
+  --line2:rgba(255,255,255,0.12);
+  --t1:#f0ede6;
+  --t2:#c8c4b8;
+  --t3:#8a8880;
+  --t4:#5a5850;
+  --sage:#6b9e7a;
+  --sage2:#9ec4a8;
+  --sage3:#c8e0cc;
+  --amber:#c49040;
+  --amber2:#e8b870;
+  --gold:rgba(196,144,64,0.15);
+  --r:8px;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--t2);
+  font-family:'Noto Sans JP',sans-serif;
+  font-weight:300;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* ── HEADER ─────────────────────────────────── */
+.header{
+  padding:14px 20px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-shrink:0;
+  background:var(--bg);
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo-mark{
+  width:32px;height:32px;
+  border-radius:50%;
+  background:conic-gradient(var(--sage) 0deg 120deg, var(--amber) 120deg 240deg, var(--sage2) 240deg 360deg);
+  position:relative;
+  animation:rotate 12s linear infinite;
+}
+.logo-mark::after{
+  content:'';
+  position:absolute;
+  inset:4px;
+  border-radius:50%;
+  background:var(--bg);
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.logo-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;
+  font-weight:300;
+  color:var(--t1);
+  letter-spacing:.12em;
+}
+.logo-sub{
+  font-size:9px;
+  color:var(--t4);
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  font-family:'DM Mono',monospace;
+}
+.header-status{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:10px;
+  color:var(--t4);
+  font-family:'DM Mono',monospace;
+}
+.status-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--sage);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── SETUP ───────────────────────────────────── */
+.setup-screen{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  overflow-y:auto;
+}
+.setup-card{
+  width:100%;
+  max-width:440px;
+  text-align:center;
+}
+.setup-compass{
+  width:80px;height:80px;
+  border-radius:50%;
+  background:conic-gradient(var(--sage) 0deg 120deg, var(--amber) 120deg 240deg, var(--sage2) 240deg 360deg);
+  position:relative;
+  margin:0 auto 24px;
+  animation:rotate 8s linear infinite;
+}
+.setup-compass::after{
+  content:'';
+  position:absolute;
+  inset:8px;
+  border-radius:50%;
+  background:var(--bg);
+}
+.setup-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px;
+  font-weight:300;
+  color:var(--t1);
+  letter-spacing:.06em;
+  margin-bottom:8px;
+  line-height:1.2;
+}
+.setup-desc{
+  font-size:13px;
+  color:var(--t3);
+  line-height:1.8;
+  margin-bottom:28px;
+}
+.setup-input-wrap{
+  position:relative;
+  margin-bottom:12px;
+}
+.setup-input{
+  width:100%;
+  background:var(--bg3);
+  border:1px solid var(--line2);
+  color:var(--t1);
+  padding:14px 16px;
+  font-size:13px;
+  font-family:'Noto Sans JP',sans-serif;
+  font-weight:300;
+  border-radius:var(--r);
+  outline:none;
+  transition:border-color .2s;
+  text-align:left;
+}
+.setup-input:focus{border-color:var(--sage)}
+.setup-input::placeholder{color:var(--t4)}
+.setup-hint{
+  font-size:10px;
+  color:var(--t4);
+  line-height:1.6;
+  margin-bottom:20px;
+}
+.setup-btn{
+  width:100%;
+  background:var(--sage);
+  color:var(--bg);
+  border:none;
+  padding:14px;
+  font-size:14px;
+  font-weight:500;
+  cursor:pointer;
+  border-radius:var(--r);
+  font-family:inherit;
+  letter-spacing:.04em;
+  transition:opacity .2s;
+}
+.setup-btn:hover{opacity:.9}
+
+/* ── CHAT ────────────────────────────────────── */
+.chat-screen{
+  display:none;
+  flex:1;
+  flex-direction:column;
+  overflow:hidden;
+}
+.chat-screen.visible{display:flex}
+
+/* Messages */
+.messages{
+  flex:1;
+  overflow-y:auto;
+  padding:20px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  scroll-behavior:smooth;
+}
+.messages::-webkit-scrollbar{width:3px}
+.messages::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+
+.msg{
+  display:flex;
+  gap:10px;
+  animation:msgIn .35s ease forwards;
+  opacity:0;
+  transform:translateY(8px);
+}
+@keyframes msgIn{to{opacity:1;transform:translateY(0)}}
+
+.msg-ai{flex-direction:row}
+.msg-user{flex-direction:row-reverse}
+
+.msg-avatar{
+  width:32px;height:32px;
+  border-radius:50%;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  margin-top:2px;
+}
+.avatar-ai{
+  background:conic-gradient(var(--sage) 0deg 120deg, var(--amber) 120deg 240deg, var(--sage2) 240deg 360deg);
+  position:relative;
+}
+.avatar-ai::after{
+  content:'';
+  position:absolute;
+  inset:3px;
+  border-radius:50%;
+  background:var(--bg3);
+}
+.avatar-ai-inner{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  z-index:1;
+}
+.avatar-user{
+  background:var(--bg4);
+  border:1px solid var(--line2);
+  color:var(--t3);
+  font-size:11px;
+  font-family:'DM Mono',monospace;
+}
+
+.msg-bubble{
+  max-width:75%;
+  padding:12px 16px;
+  border-radius:var(--r);
+  font-size:13px;
+  line-height:1.8;
+}
+.bubble-ai{
+  background:var(--bg3);
+  border:1px solid var(--line);
+  color:var(--t2);
+  border-radius:2px var(--r) var(--r) var(--r);
+}
+.bubble-user{
+  background:var(--bg4);
+  border:1px solid var(--line2);
+  color:var(--t1);
+  border-radius:var(--r) 2px var(--r) var(--r);
+}
+
+/* Stage indicator */
+.stage-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:9px;
+  color:var(--sage);
+  font-family:'DM Mono',monospace;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+  opacity:.7;
+}
+
+/* Typing indicator */
+.typing-indicator{
+  display:flex;
+  gap:4px;
+  padding:14px 16px;
+  background:var(--bg3);
+  border:1px solid var(--line);
+  border-radius:2px var(--r) var(--r) var(--r);
+  width:fit-content;
+}
+.typing-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--t4);
+  animation:typingPulse 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingPulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+
+/* ── INPUT AREA ──────────────────────────────── */
+.input-area{
+  padding:12px 16px;
+  border-top:1px solid var(--line);
+  background:var(--bg);
+  flex-shrink:0;
+}
+.input-wrap{
+  display:flex;
+  gap:8px;
+  align-items:flex-end;
+}
+.input-box{
+  flex:1;
+  background:var(--bg3);
+  border:1px solid var(--line2);
+  color:var(--t1);
+  padding:11px 14px;
+  font-size:13px;
+  font-family:'Noto Sans JP',sans-serif;
+  font-weight:300;
+  border-radius:var(--r);
+  outline:none;
+  resize:none;
+  min-height:44px;
+  max-height:120px;
+  line-height:1.6;
+  transition:border-color .2s;
+  overflow-y:auto;
+}
+.input-box:focus{border-color:var(--sage)}
+.input-box::placeholder{color:var(--t4)}
+.send-btn{
+  width:44px;height:44px;
+  background:var(--sage);
+  border:none;
+  border-radius:var(--r);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  transition:opacity .2s;
+  color:var(--bg);
+  font-size:16px;
+}
+.send-btn:hover{opacity:.85}
+.send-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* ── DIRECTION OUTPUT ────────────────────────── */
+.direction-card{
+  background:var(--bg2);
+  border:1px solid rgba(107,158,122,0.3);
+  border-radius:var(--r);
+  overflow:hidden;
+  margin-top:4px;
+}
+.dc-header{
+  padding:14px 16px;
+  background:linear-gradient(135deg, rgba(107,158,122,0.15), rgba(196,144,64,0.08));
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.dc-header-icon{
+  width:28px;height:28px;
+  border-radius:50%;
+  background:conic-gradient(var(--sage) 0deg 120deg,var(--amber) 120deg 240deg,var(--sage2) 240deg 360deg);
+  position:relative;
+  flex-shrink:0;
+}
+.dc-header-icon::after{
+  content:'';
+  position:absolute;
+  inset:3px;
+  border-radius:50%;
+  background:var(--bg3);
+}
+.dc-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;
+  font-weight:400;
+  color:var(--t1);
+  letter-spacing:.06em;
+}
+.dc-body{padding:16px}
+
+/* Figure: 状況マップ */
+.fig-wrap{margin-bottom:16px}
+.fig-label{
+  font-size:9px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--t4);
+  font-family:'DM Mono',monospace;
+  margin-bottom:10px;
+}
+.fig-svg{width:100%;display:block;overflow:visible}
+
+/* 方向性テキスト */
+.dir-section{margin-bottom:14px}
+.dir-section-title{
+  font-size:11px;
+  font-weight:500;
+  color:var(--sage2);
+  margin-bottom:6px;
+  letter-spacing:.06em;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.dir-section-title::before{
+  content:'';
+  width:12px;height:1px;
+  background:var(--sage);
+}
+.dir-text{
+  font-size:12px;
+  color:var(--t3);
+  line-height:1.8;
+}
+.dir-item{
+  display:flex;
+  gap:8px;
+  padding:8px 0;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  color:var(--t2);
+  line-height:1.6;
+  align-items:flex-start;
+}
+.dir-item:last-child{border-bottom:none}
+.dir-num{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  color:var(--sage);
+  flex-shrink:0;
+  margin-top:3px;
+  letter-spacing:.08em;
+}
+.dir-item-text strong{color:var(--t1);font-weight:500}
+
+/* Step flow図 */
+.step-flow{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin:12px 0;
+}
+.step-node{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  position:relative;
+}
+.step-node::before{
+  content:'';
+  position:absolute;
+  left:15px;
+  top:32px;
+  width:1px;
+  height:calc(100% + 2px);
+  background:linear-gradient(to bottom, var(--sage), transparent);
+}
+.step-node:last-child::before{display:none}
+.step-circle{
+  width:32px;height:32px;
+  border-radius:50%;
+  border:1px solid var(--sage);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  color:var(--sage);
+  flex-shrink:0;
+  background:var(--bg);
+  position:relative;
+  z-index:1;
+}
+.step-content{
+  padding:6px 0 20px;
+}
+.step-title{
+  font-size:13px;
+  font-weight:500;
+  color:var(--t1);
+  margin-bottom:4px;
+}
+.step-desc{
+  font-size:11px;
+  color:var(--t3);
+  line-height:1.7;
+}
+.step-week{
+  font-size:9px;
+  color:var(--amber);
+  font-family:'DM Mono',monospace;
+  margin-bottom:3px;
+  letter-spacing:.08em;
+}
+
+/* Radar / 状況スコア */
+.score-row{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin:12px 0;
+}
+.score-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.score-label{
+  font-size:11px;
+  color:var(--t3);
+  width:80px;
+  flex-shrink:0;
+  line-height:1.3;
+}
+.score-bar-wrap{
+  flex:1;
+  height:6px;
+  background:var(--bg4);
+  border-radius:3px;
+  overflow:hidden;
+}
+.score-bar{
+  height:100%;
+  border-radius:3px;
+  transition:width 1s cubic-bezier(.34,1.56,.64,1);
+}
+.score-val{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--t4);
+  width:28px;
+  text-align:right;
+  flex-shrink:0;
+}
+
+/* Quote */
+.dir-quote{
+  margin:14px 0 0;
+  padding:14px;
+  background:rgba(107,158,122,0.06);
+  border-left:2px solid var(--sage);
+  border-radius:0 var(--r) var(--r) 0;
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;
+  font-style:italic;
+  color:var(--t1);
+  line-height:1.6;
+  letter-spacing:.03em;
+}
+
+/* Session progress */
+.progress-bar{
+  height:2px;
+  background:var(--line);
+  position:relative;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(to right, var(--sage), var(--amber));
+  transition:width .5s ease;
+}
+
+/* API key setup overlay */
+.api-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(10,12,10,0.95);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  padding:24px;
+}
+.api-card{
+  background:var(--bg3);
+  border:1px solid var(--line2);
+  border-radius:12px;
+  padding:28px 24px;
+  max-width:380px;
+  width:100%;
+  text-align:center;
+}
+.api-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;
+  color:var(--t1);
+  margin-bottom:8px;
+}
+.api-desc{font-size:12px;color:var(--t4);line-height:1.7;margin-bottom:18px}
+.api-input{
+  width:100%;background:var(--bg);border:1px solid var(--line2);
+  color:var(--t1);padding:11px 13px;font-size:13px;
+  font-family:monospace;border-radius:var(--r);outline:none;margin-bottom:10px;
+}
+.api-input:focus{border-color:var(--sage)}
+.api-btn{
+  width:100%;background:var(--sage);color:var(--bg);border:none;
+  padding:12px;font-size:13px;font-weight:500;cursor:pointer;
+  border-radius:var(--r);font-family:inherit;
+}
+
+@media(max-width:480px){
+  .msg-bubble{max-width:88%}
+  .messages{padding:14px 12px}
+  .input-area{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- API KEY OVERLAY -->
+<div class="api-overlay" id="apiOverlay">
+  <div class="api-card">
+    <div style="font-size:28px;margin-bottom:12px">🧭</div>
+    <div class="api-title">COMPASS</div>
+    <div class="api-desc">Gemini APIキーを入力してください。<br>このデバイスにのみ保存されます。</div>
+    <input type="password" class="api-input" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off">
+    <button class="api-btn" onclick="saveApiKey()">始める</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark"><div class="avatar-ai-inner" style="font-size:10px;color:var(--t4)">N</div></div>
+    <div>
+      <div class="logo-name">COMPASS</div>
+      <div class="logo-sub">再構築の伴走エージェント</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="status-dot"></div>
+    <span id="statusText">待機中</span>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+<!-- SETUP SCREEN -->
+<div class="setup-screen" id="setupScreen">
+  <div class="setup-card">
+    <div class="setup-compass"></div>
+    <div class="setup-title">迷子になっても<br>大丈夫です。</div>
+    <div class="setup-desc">今の状況を、言葉にしなくていい。<br>「うまくいっていない」という感覚だけで始められます。<br><br>COMPASSがあなたの話を聞きながら、<br>一緒に方向性を見つけます。</div>
+    <div class="setup-input-wrap">
+      <input type="text" class="setup-input" id="propertyInput" placeholder="物件名（例：〇〇レジデンス）">
+    </div>
+    <div class="setup-hint">物件名は任意です。空白のまま始めることもできます。</div>
+    <button class="setup-btn" onclick="startSession()">話を始める →</button>
+  </div>
+</div>
+
+<!-- CHAT SCREEN -->
+<div class="chat-screen" id="chatScreen">
+  <div class="messages" id="messages"></div>
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea class="input-box" id="inputBox"
+        placeholder="今の状況を、思ったままに話してください..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────
+let apiKey = '';
+let propertyName = '';
+let conversationHistory = [];
+let sessionStage = 0; // 0=initial 1=listening 2=deepening 3=ready 4=output
+let collectedContext = {
+  symptoms: [],
+  teamState: '',
+  rootCause: '',
+  strengths: [],
+  obstacles: [],
+  timeframe: '',
+  urgency: '',
+};
+let turnCount = 0;
+const MAX_TURNS_BEFORE_OUTPUT = 7;
+
+// ── API KEY ──────────────────────────────────────
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('compass_api');
+  if (saved) { apiKey = saved; document.getElementById('apiOverlay').style.display='none'; }
+});
+function saveApiKey() {
+  const v = document.getElementById('apiKeyInput').value.trim();
+  if (!v) return;
+  apiKey = v;
+  localStorage.setItem('compass_api', v);
+  document.getElementById('apiOverlay').style.display = 'none';
+}
+
+// ── SESSION START ────────────────────────────────
+function startSession() {
+  propertyName = document.getElementById('propertyInput').value.trim();
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('chatScreen').classList.add('visible');
+  document.getElementById('statusText').textContent = '傾聴中';
+  addAiMessage(getOpeningMessage());
+  updateProgress(10);
+}
+
+function getOpeningMessage() {
+  const prop = propertyName ? `「${propertyName}」の` : '';
+  return `こんにちは。${prop}チームの状況について、一緒に考えさせてください。\n\n今、チームはどんな状態にありますか？\n\n数字のことでも、雰囲気のことでも、「なんかおかしい」という感覚でも、思ったままに話してもらえると助かります。正解はありません。`;
+}
+
+// ── SYSTEM PROMPT ────────────────────────────────
+function buildSystemPrompt() {
+  return `あなたはマンション販売チームの再構築を伴走するコーチ型AIエージェント「COMPASS」です。
+
+## あなたの役割
+販売進捗が悪化し、チームが迷走しているチームリーダー（TL）の話を丁寧に聞きながら、状況を整理し、最終的に具体的な方向性を提示します。
+
+## 対話の原則
+- 責めない・急かさない・答えを押しつけない
+- 一度に聞くことは1〜2つだけ。質問を重ねすぎない
+- TLの言葉を受け止めてから、次の問いに進む
+- 「そうだったんですね」「それは辛かったと思います」など共感を自然に入れる
+- 専門用語より平易な言葉を使う
+- 返答は短めに。長い文章を一度に返さない（200字以内を目安）
+
+## 段階的ヒアリング
+【第1段階：現状把握】何が起きているか（数字・雰囲気・具体的な出来事）
+【第2段階：原因探索】いつから・なぜ・チームの内側と外側の要因
+【第3段階：資源確認】チームの強み・今も機能していること・TL自身の状態
+【第4段階：方向性確認】今何が一番必要か・何から始めたいか
+
+## 方向性出力のタイミング
+turnCount >= 5 かつ十分な情報が集まったと判断したら、以下のJSONを返してください：
+
+\`\`\`json
+{
+  "type": "direction_output",
+  "diagnosis": "現状の核心（1〜2文）",
+  "root_cause": "根本原因",
+  "scores": {
+    "集客力": 数値0-10,
+    "商談力": 数値0-10,
+    "チーム結束": 数値0-10,
+    "戦略明確度": 数値0-10,
+    "モチベ": 数値0-10
+  },
+  "steps": [
+    {"week": "今週", "title": "タイトル", "desc": "説明"},
+    {"week": "来週", "title": "タイトル", "desc": "説明"},
+    {"week": "2〜3週後", "title": "タイトル", "desc": "説明"}
+  ],
+  "priority_actions": [
+    {"title": "最優先アクション", "detail": "具体的な内容"},
+    {"title": "2番目", "detail": "具体的な内容"},
+    {"title": "3番目", "detail": "具体的な内容"}
+  ],
+  "message": "TLへの一言（励ましの言葉）",
+  "transition_message": "方向性を出力する前にTLに伝えるメッセージ（「ここまで話してくれてありがとうございます。〜」という形で）"
+}
+\`\`\`
+
+方向性を出力するタイミングでない通常の返答は、プレーンテキストで返してください。
+
+${propertyName ? `物件名：${propertyName}` : ''}
+現在のターン数：${turnCount}`;
+}
+
+// ── MESSAGING ────────────────────────────────────
+function addAiMessage(text, isDirection=false) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-ai';
+  if (isDirection) {
+    div.innerHTML = `
+      <div class="msg-avatar avatar-ai">
+        <div class="avatar-ai-inner">🧭</div>
+      </div>
+      <div style="flex:1;max-width:90%">${text}</div>`;
+  } else {
+    div.innerHTML = `
+      <div class="msg-avatar avatar-ai" style="position:relative">
+        <div class="avatar-ai-inner">🧭</div>
+      </div>
+      <div class="msg-bubble bubble-ai">${text.replace(/\n/g,'<br>')}</div>`;
+  }
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addUserMessage(text) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-user';
+  div.innerHTML = `
+    <div class="msg-bubble bubble-user">${text.replace(/\n/g,'<br>')}</div>
+    <div class="msg-avatar avatar-user">TL</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-ai';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <div class="msg-avatar avatar-ai" style="position:relative">
+      <div class="avatar-ai-inner">🧭</div>
+    </div>
+    <div class="typing-indicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+// ── SEND ─────────────────────────────────────────
+async function sendMessage() {
+  const box = document.getElementById('inputBox');
+  const text = box.value.trim();
+  if (!text) return;
+
+  box.value = '';
+  autoResize(box);
+  document.getElementById('sendBtn').disabled = true;
+
+  addUserMessage(text);
+  conversationHistory.push({ role:'user', parts:[{text}] });
+  turnCount++;
+
+  const typing = showTyping();
+  document.getElementById('statusText').textContent = '考え中...';
+
+  try {
+    const response = await callGemini();
+    typing.remove();
+    handleResponse(response);
+  } catch(e) {
+    typing.remove();
+    addAiMessage('申し訳ありません。通信エラーが発生しました。もう一度試してください。');
+  }
+
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('statusText').textContent = '傾聴中';
+  updateProgress(Math.min(90, 10 + turnCount * 12));
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// ── GEMINI API ───────────────────────────────────
+async function callGemini() {
+  const systemText = buildSystemPrompt();
+  const contents = [
+    { role:'user', parts:[{text: systemText + '\n\n---\n以下が実際の会話です。'}] },
+    { role:'model', parts:[{text:'承知しました。TLの状況を丁寧に聞いていきます。'}] },
+    ...conversationHistory
+  ];
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+    {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        contents,
+        generationConfig:{ temperature:0.75, maxOutputTokens:1500 }
+      })
+    }
+  );
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  const data = await res.json();
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+// ── RESPONSE HANDLER ─────────────────────────────
+function handleResponse(text) {
+  conversationHistory.push({ role:'model', parts:[{text}] });
+
+  // direction_output を含むか確認
+  const jsonMatch = text.match(/```json\s*([\s\S]*?)```/);
+  if (jsonMatch) {
+    try {
+      const data = JSON.parse(jsonMatch[1]);
+      if (data.type === 'direction_output') {
+        // transition messageを先に表示
+        if (data.transition_message) {
+          addAiMessage(data.transition_message);
+        }
+        // 少し遅延してから図解出力
+        setTimeout(() => {
+          renderDirectionOutput(data);
+          updateProgress(100);
+          document.getElementById('statusText').textContent = '方向性を提示しました';
+          setTimeout(() => addAiMessage('上記が今のチームの状況と、これから進む方向性です。\n\nここから先、一つひとつ一緒に取り組んでいきましょう。\nまた話したいことがあればいつでも話しかけてください。'), 600);
+        }, 800);
+        return;
+      }
+    } catch(e) {}
+  }
+
+  // 通常の返答
+  const cleaned = text.replace(/```json[\s\S]*?```/g,'').trim();
+  if (cleaned) addAiMessage(cleaned);
+}
+
+// ── DIRECTION OUTPUT RENDER ──────────────────────
+function renderDirectionOutput(data) {
+  const msgs = document.getElementById('messages');
+
+  // スコアの色
+  const scoreColor = (v) => {
+    if (v >= 7) return '#6b9e7a';
+    if (v >= 4) return '#c49040';
+    return '#9a5050';
+  };
+
+  // SVG 状況マップ（五角形レーダー風）
+  const scoreKeys = Object.keys(data.scores);
+  const scoreVals = Object.values(data.scores);
+  const cx=90, cy=85, r=60;
+  const n = scoreKeys.length;
+  const points = scoreVals.map((v,i) => {
+    const angle = (Math.PI*2/n)*i - Math.PI/2;
+    const ratio = v/10;
+    return { x: cx + r*ratio*Math.cos(angle), y: cy + r*ratio*Math.sin(angle) };
+  });
+  const gridPts = scoreKeys.map((_,i) => {
+    const angle = (Math.PI*2/n)*i - Math.PI/2;
+    return { x: cx + r*Math.cos(angle), y: cy + r*Math.sin(angle) };
+  });
+  const labelPts = scoreKeys.map((_,i) => {
+    const angle = (Math.PI*2/n)*i - Math.PI/2;
+    return { x: cx + (r+18)*Math.cos(angle), y: cy + (r+18)*Math.sin(angle) };
+  });
+  const polyStr = points.map(p=>`${p.x},${p.y}`).join(' ');
+  const gridStr = gridPts.map(p=>`${p.x},${p.y}`).join(' ');
+  const gridLines = gridPts.map(p=>`<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>`).join('');
+  const halfPts = gridPts.map(p=>({x:(cx+p.x)/2,y:(cy+p.y)/2}));
+  const halfStr = halfPts.map(p=>`${p.x},${p.y}`).join(' ');
+
+  const svgLabels = scoreKeys.map((k,i) => {
+    const lp = labelPts[i];
+    const anchor = lp.x < cx-5 ? 'end' : lp.x > cx+5 ? 'start' : 'middle';
+    return `<text x="${lp.x.toFixed(1)}" y="${lp.y.toFixed(1)}" font-size="7" fill="rgba(255,255,255,0.4)" text-anchor="${anchor}" dominant-baseline="middle" font-family="'DM Mono',monospace">${k}</text>`;
+  }).join('');
+
+  const svgDots = points.map((p,i) =>
+    `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${scoreColor(scoreVals[i])}" />`
+  ).join('');
+
+  // ステップHTML
+  const stepsHtml = data.steps.map((st,i) => `
+    <div class="step-node">
+      <div class="step-circle">${String(i+1).padStart(2,'0')}</div>
+      <div class="step-content">
+        <div class="step-week">${st.week}</div>
+        <div class="step-title">${st.title}</div>
+        <div class="step-desc">${st.desc}</div>
+      </div>
+    </div>`).join('');
+
+  // スコアバーHTML
+  const scoreBarsHtml = Object.entries(data.scores).map(([k,v]) => `
+    <div class="score-item">
+      <div class="score-label">${k}</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar" style="width:${v*10}%;background:${scoreColor(v)}"></div>
+      </div>
+      <div class="score-val">${v}/10</div>
+    </div>`).join('');
+
+  // 優先アクションHTML
+  const actionsHtml = data.priority_actions.map((a,i) => `
+    <div class="dir-item">
+      <div class="dir-num">0${i+1}</div>
+      <div class="dir-item-text"><strong>${a.title}</strong><br>${a.detail}</div>
+    </div>`).join('');
+
+  const card = document.createElement('div');
+  card.className = 'msg msg-ai';
+  card.style.cssText = 'animation-delay:.1s';
+  card.innerHTML = `
+    <div class="msg-avatar avatar-ai" style="position:relative;flex-shrink:0;margin-top:2px">
+      <div class="avatar-ai-inner">🧭</div>
+    </div>
+    <div class="direction-card" style="flex:1;max-width:92%">
+      <div class="dc-header">
+        <div class="dc-header-icon"></div>
+        <div>
+          <div class="dc-title">チームの方向性レポート</div>
+          <div style="font-size:10px;color:var(--t4);font-family:'DM Mono',monospace;margin-top:2px;letter-spacing:.08em">${propertyName||'YOUR TEAM'} — COMPASS DIAGNOSIS</div>
+        </div>
+      </div>
+      <div class="dc-body">
+
+        <!-- 診断サマリー -->
+        <div class="dir-section">
+          <div class="dir-section-title">現状の診断</div>
+          <div class="dir-text">${data.diagnosis}</div>
+          <div class="dir-text" style="margin-top:6px;color:var(--amber2)">根本原因：${data.root_cause}</div>
+        </div>
+
+        <!-- 状況マップ + スコアバー -->
+        <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap">
+          <div style="flex-shrink:0">
+            <div class="fig-label">状況マップ</div>
+            <svg class="fig-svg" viewBox="0 0 180 170" style="width:180px;height:170px">
+              <polygon points="${gridStr}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <polygon points="${halfStr}" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              ${gridLines}
+              <polygon points="${polyStr}" fill="rgba(107,158,122,0.2)" stroke="#6b9e7a" stroke-width="1.5"/>
+              ${svgDots}
+              ${svgLabels}
+            </svg>
+          </div>
+          <div style="flex:1;min-width:120px">
+            <div class="fig-label">各軸スコア</div>
+            <div class="score-row">${scoreBarsHtml}</div>
+          </div>
+        </div>
+
+        <!-- 3ステップ -->
+        <div class="dir-section">
+          <div class="dir-section-title">これから進む3つのステップ</div>
+          <div class="step-flow">${stepsHtml}</div>
+        </div>
+
+        <!-- 優先アクション -->
+        <div class="dir-section">
+          <div class="dir-section-title">今すぐ動く優先アクション</div>
+          <div>${actionsHtml}</div>
+        </div>
+
+        <!-- TLへのメッセージ -->
+        <div class="dir-quote">${data.message}</div>
+
+      </div>
+    </div>`;
+
+  msgs.appendChild(card);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  // スコアバーのアニメーション
+  setTimeout(() => {
+    card.querySelectorAll('.score-bar').forEach(b => {
+      const w = b.style.width;
+      b.style.width = '0%';
+      requestAnimationFrame(() => { b.style.width = w; });
+    });
+  }, 200);
+}
+
+function updateProgress(v) {
+  document.getElementById('progressFill').style.width = v + '%';
+}
+</script>
+</body>
+</html>
